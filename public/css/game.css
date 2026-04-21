@@ -1,0 +1,82 @@
+.game-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.stat-box {
+    padding: 16px;
+    border-radius: var(--radius-lg);
+    background: white;
+    border: 1px solid var(--color-border);
+}
+
+.stat-box span {
+    display: block;
+    color: var(--color-muted);
+    font-size: 0.9rem;
+}
+
+.stat-box strong {
+    display: block;
+    margin-top: 6px;
+    font-size: 1.5rem;
+    color: var(--color-primary-dark);
+}
+
+.game-toolbar {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.game-toolbar__hint {
+    color: var(--color-muted);
+    font-weight: bold;
+}
+
+#game-canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 24px;
+    border: 1px solid var(--color-border);
+    background: linear-gradient(180deg, #ffd8e5 0%, #fff4f7 40%, #ffe4ec 100%);
+}
+
+.leaderboard-preview {
+    margin-top: 22px;
+}
+
+.leaderboard-list {
+    display: grid;
+    gap: 10px;
+}
+
+.leaderboard-item {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr;
+    gap: 12px;
+    padding: 14px;
+    border-radius: var(--radius-md);
+    background: rgba(255, 255, 255, 0.8);
+}
+
+.leaderboard-item span {
+    color: var(--color-muted);
+}
+
+@media (max-width: 768px) {
+    .game-stats,
+    .leaderboard-item {
+        grid-template-columns: 1fr;
+    }
+
+    .game-toolbar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

@@ -1,0 +1,51 @@
+:root {
+    --color-bg: #fff4f7;
+    --color-bg-soft: #ffe7ee;
+    --color-panel: rgba(255, 255, 255, 0.92);
+    --color-border: rgba(173, 37, 82, 0.12);
+    --color-text: #55162d;
+    --color-muted: #8f4d64;
+    --color-primary: #d6336c;
+    --color-primary-dark: #a61e4d;
+    --color-danger: #b42318;
+    --shadow-soft: 0 18px 45px rgba(182, 46, 94, 0.12);
+    --radius-xl: 28px;
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --container: 1320px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--color-text);
+    font-family: Arial, Helvetica, sans-serif;
+    background:
+        radial-gradient(circle at top left, rgba(255, 110, 155, 0.20), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(255, 96, 96, 0.18), transparent 28%),
+        linear-gradient(180deg, #3b004d 0%, #d60040 100%);
+}
+
+h1, h2, h3, h4, p, ul {
+    margin-top: 0;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button,
+input,
+textarea,
+select {
+    font: inherit;
+}
