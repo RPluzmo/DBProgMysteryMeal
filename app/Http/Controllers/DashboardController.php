@@ -89,6 +89,7 @@ class DashboardController extends Controller
                 'config' => [
                     'apiEnabled' => $recipeSearchService->apiEnabled(),
                     'aiEnabled' => $recipeSearchService->aiEnabled(),
+                    'aiLabel' => $recipeSearchService->aiLabel(),
                 ],
                 'auth' => [
                     'isLoggedIn' => (bool) $user,

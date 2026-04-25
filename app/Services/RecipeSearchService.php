@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\CustomRecipe;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+use JsonException;
 use RuntimeException;
 
 class RecipeSearchService
@@ -47,12 +48,6 @@ class RecipeSearchService
             ->latest()
             ->get()
             ->map(function (CustomRecipe $recipe) use ($ingredients) {
-                $normalizedRecipeIngredients = collect($recipe->ingredients ?? [])
-                    ->map(fn (string $ingredient) => $this->normalizer->normalize($ingredient))
-                    ->filter()
-                    ->values()
-                    ->all();
-
                 $available = collect($recipe->ingredients ?? [])
                     ->filter(function (string $ingredient) use ($ingredients) {
                         return in_array($this->normalizer->normalize($ingredient), $ingredients, true);
@@ -60,7 +55,7 @@ class RecipeSearchService
                     ->values()
                     ->all();
 
-                if (count($available) === 0) {
+                if ($available === []) {
                     return null;
                 }
 
@@ -139,7 +134,6 @@ class RecipeSearchService
         return collect($foundRecipes)
             ->map(function (array $recipe) use ($details, $maxTime) {
                 $detail = $details->get($recipe['id'], []);
-
                 $cookTime = $detail['readyInMinutes'] ?? null;
 
                 if ($maxTime && $cookTime && $cookTime > $maxTime) {
@@ -187,7 +181,7 @@ class RecipeSearchService
     protected function searchWithAi(array $ingredients, ?int $maxTime = null): array
     {
         if (! $this->aiEnabled()) {
-            throw new RuntimeException('AI režīms nav pieejams, jo nav norādīts OPENAI_API_KEY.');
+            throw new RuntimeException('AI režīms nav pieejams, jo nav norādīta API atslēga izvēlētajam pakalpojuma sniedzējam.');
         }
 
         $schema = [
@@ -239,10 +233,10 @@ class RecipeSearchService
             'additionalProperties' => false,
         ];
 
-        $responseData = $this->callOpenAi(
+        $responseData = $this->callAiProvider(
             systemPrompt: 'Tu esi kulinārijas asistents latviešu valodā. Atbildi tikai korektā JSON formātā.',
             userPrompt: sprintf(
-                "Lietotāja produkti: %s. Izveido 3 reālistiskas receptes latviešu valodā. Ja ir max laiks, nepārsniedz to. Maksimālais gatavošanas laiks: %s minūtes. Norādi arī trūkstošās sastāvdaļas, lai recepti var pilnībā pabeigt.",
+                'Lietotāja produkti: %s. Izveido 3 reālistiskas receptes latviešu valodā. Ja ir norādīts maksimālais laiks, nepārsniedz to. Maksimālais gatavošanas laiks: %s minūtes. Norādi arī trūkstošās sastāvdaļas, lai recepti var pilnībā pabeigt.',
                 implode(', ', $ingredients),
                 $maxTime ?? 999
             ),
@@ -316,7 +310,7 @@ class RecipeSearchService
             ];
         })->values()->all();
 
-        $responseData = $this->callOpenAi(
+        $responseData = $this->callAiProvider(
             systemPrompt: 'Tu esi palīgs, kas papildina receptes latviešu valodā. Atbildi tikai JSON formātā.',
             userPrompt: json_encode([
                 'user_ingredients' => $ingredients,
@@ -354,6 +348,64 @@ class RecipeSearchService
             ->all();
     }
 
+    protected function callAiProvider(string $systemPrompt, string $userPrompt, array $schema): array
+    {
+        return match ($this->aiProvider()) {
+            'openai' => $this->callOpenAi($systemPrompt, $userPrompt, $schema),
+            default => $this->callGemini($systemPrompt, $userPrompt, $schema),
+        };
+    }
+
+    protected function callGemini(string $systemPrompt, string $userPrompt, array $schema): array
+    {
+        $response = Http::baseUrl(config('services.gemini.base_url'))
+            ->acceptJson()
+            ->withHeaders([
+                'x-goog-api-key' => config('services.gemini.key'),
+            ])
+            ->timeout(45)
+            ->post('/models/' . config('services.gemini.model') . ':generateContent', [
+                'systemInstruction' => [
+                    'parts' => [
+                        ['text' => $systemPrompt],
+                    ],
+                ],
+                'contents' => [
+                    [
+                        'role' => 'user',
+                        'parts' => [
+                            ['text' => $userPrompt],
+                        ],
+                    ],
+                ],
+                'generationConfig' => [
+                    'temperature' => 0.4,
+                    'responseMimeType' => 'application/json',
+                    'responseJsonSchema' => $schema,
+                ],
+            ]);
+
+        if ($response->failed()) {
+            $message = data_get($response->json(), 'error.message')
+                ?? data_get($response->json(), 'message')
+                ?? 'Neizdevās saņemt atbildi no Gemini API.';
+
+            throw new RuntimeException($message);
+        }
+
+        $text = $this->extractGeminiText($response->json() ?? []);
+
+        if (! $text) {
+            throw new RuntimeException('Gemini neatgrieza derīgu JSON tekstu.');
+        }
+
+        try {
+            return json_decode($text, true, 512, JSON_THROW_ON_ERROR);
+        } catch (JsonException) {
+            throw new RuntimeException('Gemini atgrieza nederīgu JSON atbildi.');
+        }
+    }
+
     protected function callOpenAi(string $systemPrompt, string $userPrompt, array $schema): array
     {
         $response = Http::baseUrl(config('services.openai.base_url'))
@@ -382,18 +434,38 @@ class RecipeSearchService
             ]);
 
         if ($response->failed()) {
-            throw new RuntimeException('Neizdevās saņemt atbildi no OpenAI API.');
+            $message = data_get($response->json(), 'error.message')
+                ?? data_get($response->json(), 'message')
+                ?? 'Neizdevās saņemt atbildi no OpenAI API.';
+
+            throw new RuntimeException($message);
         }
 
         $payload = $response->json();
-
         $text = $this->extractOpenAiText($payload);
 
         if (! $text) {
             throw new RuntimeException('OpenAI neatgrieza derīgu JSON tekstu.');
         }
 
-        return json_decode($text, true, 512, JSON_THROW_ON_ERROR);
+        try {
+            return json_decode($text, true, 512, JSON_THROW_ON_ERROR);
+        } catch (JsonException) {
+            throw new RuntimeException('OpenAI atgrieza nederīgu JSON atbildi.');
+        }
+    }
+
+    protected function extractGeminiText(array $payload): ?string
+    {
+        foreach (($payload['candidates'] ?? []) as $candidate) {
+            foreach (data_get($candidate, 'content.parts', []) as $part) {
+                if (isset($part['text'])) {
+                    return $part['text'];
+                }
+            }
+        }
+
+        return null;
     }
 
     protected function extractOpenAiText(array $payload): ?string
@@ -461,6 +533,22 @@ class RecipeSearchService
 
     public function aiEnabled(): bool
     {
-        return filled(config('services.openai.key'));
+        return match ($this->aiProvider()) {
+            'openai' => filled(config('services.openai.key')),
+            default => filled(config('services.gemini.key')),
+        };
+    }
+
+    public function aiLabel(): string
+    {
+        return match ($this->aiProvider()) {
+            'openai' => 'OpenAI',
+            default => 'Gemini',
+        };
+    }
+
+    protected function aiProvider(): string
+    {
+        return (string) config('services.ai.provider', 'gemini');
     }
 }

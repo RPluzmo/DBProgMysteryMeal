@@ -6,6 +6,7 @@ export const state = {
     config: window.MYSTERY_MEAL?.config ?? {
         apiEnabled: false,
         aiEnabled: false,
+        aiLabel: 'AI asistents',
     },
     auth: window.MYSTERY_MEAL?.auth ?? {
         isLoggedIn: false,

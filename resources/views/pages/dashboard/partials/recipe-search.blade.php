@@ -20,7 +20,7 @@
                 <label for="source">Avots</label>
                 <select name="source" id="source">
                     <option value="api">Recipes API</option>
-                    <option value="ai">ChatGPT</option>
+                    <option value="ai">{{ $appData['config']['aiLabel'] ?? 'AI asistents' }}</option>
                 </select>
             </div>
 
@@ -43,7 +43,7 @@
                 value="1"
                 {{ $appData['config']['aiEnabled'] ? '' : 'disabled' }}
             >
-            <span>API rezultātiem pievienot ChatGPT padomus un trūkstošās sastāvdaļas</span>
+            <span>API rezultātiem pievienot {{ $appData['config']['aiLabel'] ?? 'AI asistenta' }} padomus un trūkstošās sastāvdaļas</span>
         </label>
 
         <div class="status-row">
@@ -52,7 +52,7 @@
             </span>
 
             <span class="status-badge {{ $appData['config']['aiEnabled'] ? 'status-badge--ok' : 'status-badge--warn' }}">
-                ChatGPT: {{ $appData['config']['aiEnabled'] ? 'konfigurēts' : 'nav konfigurēts' }}
+                {{ $appData['config']['aiLabel'] ?? 'AI asistents' }}: {{ $appData['config']['aiEnabled'] ? 'konfigurēts' : 'nav konfigurēts' }}
             </span>
         </div>
 
