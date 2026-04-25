@@ -228,6 +228,11 @@
     grid-column: span 12;
 }
 
+.panel#favorites,
+.panel#custom-recipes {
+    grid-column: span 12;
+}
+
 .panel-page,
 .panel-inner {
     grid-column: 1 / -1;

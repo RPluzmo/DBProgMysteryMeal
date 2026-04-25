@@ -1,26 +1,27 @@
-<x-layout title="Administrēšana">
+<x-layout title="Admin panelis">
     <section class="panel panel-page">
         <div class="panel__head">
-            <h2>Administrēšanas panelis</h2>
-            <p>Pārskats par lietotājiem, receptēm un spēles rezultātiem.</p>
+            <h2>Administracijas panelis</h2>
+            <p>Parskats par lietotajiem, lomam, receptem un spelem.</p>
         </div>
 
         <div class="admin-stats">
-            <div class="stat-box"><span>Lietotāji</span><strong>{{ $stats['users'] }}</strong></div>
+            <div class="stat-box"><span>Lietotaji</span><strong>{{ $stats['users'] }}</strong></div>
             <div class="stat-box"><span>Administratori</span><strong>{{ $stats['admins'] }}</strong></div>
             <div class="stat-box"><span>Receptes</span><strong>{{ $stats['recipes'] }}</strong></div>
-            <div class="stat-box"><span>Rezultāti</span><strong>{{ $stats['scores'] }}</strong></div>
+            <div class="stat-box"><span>Rezultati</span><strong>{{ $stats['scores'] }}</strong></div>
         </div>
 
         <div class="admin-actions">
-            <a href="{{ route('admin.users.index') }}" class="button button--secondary">Pārvaldīt lietotājus</a>
-            <a href="{{ route('admin.recipes.index') }}" class="button button--secondary">Pārvaldīt receptes</a>
+            <a href="{{ route('admin.users.index') }}" class="button button--secondary">Parvaldit lietotajus</a>
+            <a href="{{ route('admin.roles.index') }}" class="button button--secondary">Parvaldit lomas</a>
+            <a href="{{ route('admin.recipes.index') }}" class="button button--secondary">Parvaldit receptes</a>
         </div>
 
         <div class="admin-grid">
             <div class="panel panel-inner">
                 <div class="panel__head panel__head--compact">
-                    <h2>Jaunākie lietotāji</h2>
+                    <h2>Jaunakie lietotaji</h2>
                 </div>
                 <div class="simple-list">
                     @foreach ($recentUsers as $user)
@@ -34,7 +35,7 @@
 
             <div class="panel panel-inner">
                 <div class="panel__head panel__head--compact">
-                    <h2>Jaunākās receptes</h2>
+                    <h2>Jaunakas receptes</h2>
                 </div>
                 <div class="simple-list">
                     @foreach ($recentRecipes as $recipe)
@@ -48,7 +49,7 @@
 
             <div class="panel panel-inner">
                 <div class="panel__head panel__head--compact">
-                    <h2>Jaunākie rezultāti</h2>
+                    <h2>Jaunakie rezultati</h2>
                 </div>
                 <div class="simple-list">
                     @foreach ($recentScores as $score)

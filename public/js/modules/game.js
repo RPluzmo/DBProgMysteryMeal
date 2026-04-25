@@ -4,6 +4,8 @@ import { postJson } from '/js/utils/http.js';
 export function initGameModule(state) {
     const canvas = $('#game-canvas');
     const startButton = $('#game-start-btn');
+    const gradualModeButton = $('#game-mode-gradual');
+    const fastModeButton = $('#game-mode-fast');
     const status = $('#game-status');
     const scoreElement = $('#game-score');
     const timeElement = $('#game-time');
@@ -26,6 +28,7 @@ export function initGameModule(state) {
         survivalMs: 0,
         spawnTimer: 0,
         elapsedSinceStart: 0,
+        mode: 'gradual',
         basket: {
             x: 420,
             y: 450,
@@ -37,9 +40,32 @@ export function initGameModule(state) {
             left: false,
             right: false,
         },
-        foods: ['🍎', '🍓', '🥕', '🧀', '🍅', '🥦', '🥚', '🍞', '🍌'],
-        hazards: ['🍔', '🍟', '🍬', '🥤', '🪨', '🧪'],
+        foods: ['\uD83C\uDF4E', '\uD83E\uDDC3', '\uD83C\uDF5D', '\uD83E\uDDC7', '\uD83C\uDF45', '\uD83E\uDD56', '\uD83E\uDD5A', '\uD83C\uDF5E', '\uD83C\uDF4C'],
+        hazards: ['\uD83C\uDF54', '\uD83C\uDF5F', '\uD83C\uDF6C', '\uD83E\uDDEA', '\uD83E\uDEA8', '\uD83E\uDDB4'],
     };
+
+    function updateModeButtons() {
+        if (gradualModeButton) {
+            gradualModeButton.classList.toggle('is-active', game.mode === 'gradual');
+        }
+
+        if (fastModeButton) {
+            fastModeButton.classList.toggle('is-active', game.mode === 'fast');
+        }
+    }
+
+    function setMode(mode) {
+        if (game.running) {
+            status.textContent = 'Rezimu var nomainit, kad spele nav aktivi palaista.';
+            return;
+        }
+
+        game.mode = mode;
+        updateModeButtons();
+        status.textContent = mode === 'fast'
+            ? 'Ieslegts atrais rezims. Objekti krit jau atri.'
+            : 'Ieslegts pakaspenisks rezims. Atrums pieaugs laika gaita.';
+    }
 
     function updateStats() {
         scoreElement.textContent = String(game.score);
@@ -58,13 +84,15 @@ export function initGameModule(state) {
 
     function spawnItem() {
         const isFood = Math.random() < 0.74;
-        const accelerationFactor = 1 + game.elapsedSinceStart / 18000;
+        const speed = game.mode === 'fast'
+            ? (260 + Math.random() * 170)
+            : (110 + Math.random() * 90) * (1 + game.elapsedSinceStart / 18000);
 
         game.items.push({
             x: Math.random() * (game.width - 60) + 30,
             y: -30,
             size: 28 + Math.random() * 16,
-            speed: (110 + Math.random() * 90) * accelerationFactor,
+            speed,
             kind: isFood ? 'food' : 'hazard',
             symbol: isFood
                 ? game.foods[Math.floor(Math.random() * game.foods.length)]
@@ -117,7 +145,7 @@ export function initGameModule(state) {
         ctx.font = '14px Arial';
         ctx.fillStyle = '#ffffff';
         ctx.textAlign = 'left';
-        ctx.fillText('BASKET', game.basket.x + 26, game.basket.y + 19);
+        ctx.fillText('GROZS', game.basket.x + 26, game.basket.y + 19);
 
         for (const item of game.items) {
             ctx.font = `${item.size}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
@@ -152,7 +180,7 @@ export function initGameModule(state) {
             personalBestElement.textContent = String(state.scores.personalBest);
             globalBestElement.textContent = String(state.scores.globalBest);
         } catch {
-            status.textContent = `${reason} Rezultātu neizdevās saglabāt.`;
+            status.textContent = `${reason} Rezultatu neizdevas saglabat.`;
         }
     }
 
@@ -171,7 +199,9 @@ export function initGameModule(state) {
 
         game.basket.x = Math.max(0, Math.min(game.width - game.basket.width, game.basket.x));
 
-        const spawnInterval = Math.max(0.28, 0.9 - game.elapsedSinceStart / 45000);
+        const spawnInterval = game.mode === 'fast'
+            ? 0.30
+            : Math.max(0.28, 0.9 - game.elapsedSinceStart / 45000);
 
         if (game.spawnTimer >= spawnInterval) {
             game.spawnTimer = 0;
@@ -209,7 +239,7 @@ export function initGameModule(state) {
                 return false;
             }
 
-            finishGame(`Spēle beigusies. Tu noķēri svešķermeni: ${item.symbol}`);
+            finishGame(`Spele beigusies. Tu nokeri sveskermeni: ${item.symbol}`);
             return false;
         });
 
@@ -223,7 +253,9 @@ export function initGameModule(state) {
 
         resetGame();
         game.running = true;
-        status.textContent = 'Spēle sākta. Noķer ēdienu un izvairies no svešķermeņiem.';
+        status.textContent = game.mode === 'fast'
+            ? 'Spele sakta atraja rezima. Veiksmi!'
+            : 'Spele sakta pakaspeniskaja rezima. Veiksmi!';
 
         let previousTime = performance.now();
 
@@ -245,6 +277,8 @@ export function initGameModule(state) {
     }
 
     startButton.addEventListener('click', startGame);
+    gradualModeButton?.addEventListener('click', () => setMode('gradual'));
+    fastModeButton?.addEventListener('click', () => setMode('fast'));
 
     window.addEventListener('keydown', (event) => {
         if (event.key === 'ArrowLeft' || event.key.toLowerCase() === 'a') {
@@ -274,5 +308,6 @@ export function initGameModule(state) {
         game.basket.x = Math.max(0, Math.min(game.width - game.basket.width, mouseX - game.basket.width / 2));
     });
 
+    updateModeButtons();
     draw();
 }

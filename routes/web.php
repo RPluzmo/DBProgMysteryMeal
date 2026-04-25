@@ -6,6 +6,8 @@ use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Admin\RoleController as AdminRoleController;
 use App\Http\Controllers\CustomRecipeController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FavoriteController;
@@ -36,10 +38,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/custom-recipes', [CustomRecipeController::class, 'store'])->name('custom-recipes.store');
     Route::get('/my-recipes/{customRecipe}/edit', [CustomRecipeController::class, 'edit'])->name('custom-recipes.edit');
     Route::put('/my-recipes/{customRecipe}', [CustomRecipeController::class, 'update'])->name('custom-recipes.update');
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
 });
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', AdminDashboardController::class)->name('dashboard');
+    Route::get('/roles', [AdminRoleController::class, 'index'])->name('roles.index');
+    Route::put('/roles/{user}', [AdminRoleController::class, 'update'])->name('roles.update');
     Route::resource('users', AdminUserController::class)->except(['show']);
     Route::resource('recipes', AdminRecipeController::class)->except(['show']);
 });

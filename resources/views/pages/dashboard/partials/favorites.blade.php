@@ -6,5 +6,5 @@
         </p>
     </div>
 
-    <div id="favorites-list" class="card-grid card-grid--compact"></div>
+    <div id="favorites-list" class="card-grid card-grid--recipes-4"></div>
 </section>

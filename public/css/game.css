@@ -38,6 +38,19 @@
     font-weight: bold;
 }
 
+.game-mode-switch {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+}
+
+.game-mode-switch .button.is-active {
+    background: linear-gradient(135deg, #7d5bff, #5633ca);
+    color: #fff;
+    border-color: transparent;
+}
+
 #game-canvas {
     width: 100%;
     height: auto;
@@ -78,5 +91,9 @@
     .game-toolbar {
         flex-direction: column;
         align-items: flex-start;
+    }
+
+    .game-mode-switch {
+        flex-direction: column;
     }
 }

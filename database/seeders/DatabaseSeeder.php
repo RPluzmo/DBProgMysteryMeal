@@ -11,10 +11,10 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         User::query()->updateOrCreate(
-            ['email' => 'admin@mysterymeal.test'],
+            ['email' => 'admin@admin.lv'],
             [
                 'name' => 'Admin',
-                'password' => 'password123',
+                'password' => 'qwe',
                 'role' => User::ROLE_ADMIN,
                 'is_active' => true,
             ]
