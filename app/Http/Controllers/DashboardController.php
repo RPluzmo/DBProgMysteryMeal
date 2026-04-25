@@ -36,12 +36,14 @@ class DashboardController extends Controller
             ->with('user:id,name')
             ->latest()
             ->get()
-            ->map(function (CustomRecipe $recipe) {
+            ->map(function (CustomRecipe $recipe) use ($user) {
+                $canEdit = (bool) ($user && ($user->isAdmin() || (int) $recipe->user_id === (int) $user->id));
+
                 return [
                     'key' => 'custom-' . $recipe->id,
                     'source' => 'custom',
                     'title' => $recipe->title,
-                    'image' => $recipe->image_url,
+                    'image' => $this->toPublicImageUrl($recipe->image_url),
                     'cook_time' => $recipe->cook_minutes,
                     'servings' => null,
                     'match_percent' => 0,
@@ -53,7 +55,9 @@ class DashboardController extends Controller
                     'source_url' => null,
                     'serving_hint' => null,
                     'is_ai_generated' => false,
-                    'author' => $recipe->user?->name,
+                    'author' => $recipe->user?->name ?? 'Seed',
+                    'can_edit' => $canEdit,
+                    'edit_url' => $canEdit ? route('custom-recipes.edit', $recipe) : null,
                 ];
             })
             ->values()
@@ -105,5 +109,18 @@ class DashboardController extends Controller
                 'csrfToken' => csrf_token(),
             ],
         ]);
+    }
+
+    protected function toPublicImageUrl(?string $imagePath): ?string
+    {
+        if (! $imagePath) {
+            return null;
+        }
+
+        if (str_starts_with($imagePath, 'http://') || str_starts_with($imagePath, 'https://')) {
+            return $imagePath;
+        }
+
+        return route('uploads.show', ['path' => ltrim($imagePath, '/')]);
     }
 }

@@ -12,13 +12,13 @@
 .site-bg-left {
     top: -110px;
     left: -110px;
-    background: radial-gradient(circle, rgba(255, 95, 145, 0.45), transparent 70%);
+    background: radial-gradient(circle, rgba(140, 103, 255, 0.44), transparent 70%);
 }
 
 .site-bg-right {
     right: -140px;
     bottom: 30px;
-    background: radial-gradient(circle, rgba(255, 84, 84, 0.28), transparent 70%);
+    background: radial-gradient(circle, rgba(171, 121, 255, 0.34), transparent 70%);
 }
 
 .site-main {
@@ -36,7 +36,7 @@
 }
 
 .flash-success {
-    background: rgba(214, 51, 108, 0.1);
+    background: rgba(93, 61, 224, 0.13);
     color: var(--color-primary-dark);
 }
 
@@ -79,7 +79,7 @@
     border-radius: 50%;
     display: grid;
     place-items: center;
-    background: linear-gradient(135deg, #ef5b8b, #c2255c);
+    background: linear-gradient(135deg, #7f5bff, #4f2bb8);
     color: white;
     font-weight: bold;
 }
@@ -139,7 +139,7 @@
     display: inline-block;
     padding: 8px 14px;
     border-radius: 999px;
-    background: #ffd5e2;
+    background: #e9dcff;
     color: var(--color-primary-dark);
     font-size: 0.85rem;
     font-weight: bold;
@@ -166,7 +166,7 @@
 }
 
 .hero-panel__badges span {
-    background: rgba(214, 51, 108, 0.08);
+    background: rgba(109, 61, 226, 0.1);
     color: var(--color-primary-dark);
     border-radius: 999px;
     padding: 10px 14px;
@@ -307,13 +307,13 @@
 }
 
 .status-badge--ok {
-    background: rgba(214, 51, 108, 0.08);
+    background: rgba(109, 61, 226, 0.1);
     color: var(--color-primary-dark);
 }
 
 .status-badge--warn {
-    background: #ffd6df;
-    color: #8a1f48;
+    background: #efe6ff;
+    color: #4a2b88;
 }
 
 .button {
@@ -328,7 +328,7 @@
 }
 
 .button--primary {
-    background: linear-gradient(135deg, #e64980, #c2255c);
+    background: linear-gradient(135deg, #7d5bff, #5633ca);
     color: white;
 }
 
@@ -347,6 +347,13 @@
 
 .feedback.is-error {
     color: var(--color-danger);
+}
+
+.form-preview-image {
+    width: min(360px, 100%);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    display: block;
 }
 
 .auth-shell {

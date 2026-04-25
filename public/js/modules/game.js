@@ -97,9 +97,9 @@ export function initGameModule(state) {
         ctx.clearRect(0, 0, game.width, game.height);
 
         const sky = ctx.createLinearGradient(0, 0, 0, game.height);
-        sky.addColorStop(0, '#ffd5e3');
-        sky.addColorStop(0.5, '#fff4f7');
-        sky.addColorStop(1, '#ffdbe7');
+        sky.addColorStop(0, '#d8c7ff');
+        sky.addColorStop(0.5, '#f4f0ff');
+        sky.addColorStop(1, '#e3d5ff');
         ctx.fillStyle = sky;
         ctx.fillRect(0, 0, game.width, game.height);
 
@@ -108,10 +108,10 @@ export function initGameModule(state) {
         drawCloud(690, 110, 64);
         drawCloud(850, 70, 48);
 
-        ctx.fillStyle = '#ffb7cc';
+        ctx.fillStyle = '#ceb8ff';
         ctx.fillRect(0, game.height - 44, game.width, 44);
 
-        ctx.fillStyle = '#d6336c';
+        ctx.fillStyle = '#6d3de2';
         drawRoundedRect(game.basket.x, game.basket.y, game.basket.width, game.basket.height, 16);
 
         ctx.font = '14px Arial';

@@ -7,16 +7,16 @@
     </div>
 
     @if ($appData['auth']['isLoggedIn'])
-        <form id="custom-recipe-form" class="form-stack">
+        <form id="custom-recipe-form" class="form-stack" enctype="multipart/form-data">
             <div class="form-grid">
                 <div class="form-field">
                     <label for="title">Nosaukums</label>
-                    <input type="text" id="title" name="title" placeholder="Mana recepte">
+                    <input type="text" id="title" name="title" placeholder="Mana recepte" required>
                 </div>
 
                 <div class="form-field">
                     <label for="cook_minutes">Laiks minūtēs</label>
-                    <input type="number" id="cook_minutes" name="cook_minutes" min="1" max="300" placeholder="25">
+                    <input type="number" id="cook_minutes" name="cook_minutes" min="1" max="300" placeholder="25" required>
                 </div>
             </div>
 
@@ -31,29 +31,29 @@
                 </div>
 
                 <div class="form-field">
-                    <label for="image_url">Attēla URL</label>
-                    <input type="url" id="image_url" name="image_url" placeholder="https://...">
+                    <label for="image_file">Attēls no datora</label>
+                    <input id="image_file" type="file" name="image_file" accept="image/*" required>
                 </div>
             </div>
 
             <div class="form-field">
                 <label for="description">Apraksts</label>
-                <textarea id="description" name="description" rows="3" placeholder="Īss receptes apraksts"></textarea>
+                <textarea id="description" name="description" rows="3" placeholder="Īss receptes apraksts" required></textarea>
             </div>
 
             <div class="form-field">
-                <label for="custom_ingredients">Sastāvdaļas, katra jaunā rindā</label>
-                <textarea id="custom_ingredients" name="ingredients" rows="5" placeholder="Piens&#10;Siers&#10;Makaroni"></textarea>
+                <label for="ingredients_text">Sastāvdaļas, katra jaunā rindā</label>
+                <textarea id="ingredients_text" name="ingredients_text" rows="5" placeholder="Piens&#10;Siers&#10;Makaroni" required></textarea>
             </div>
 
             <div class="form-field">
-                <label for="steps">Pagatavošanas soļi, katrs jaunā rindā</label>
-                <textarea id="steps" name="steps" rows="5" placeholder="Uzvāri makaronus&#10;Pagatavo mērci&#10;Sajauc kopā"></textarea>
+                <label for="steps_text">Pagatavošanas soļi, katrs jaunā rindā</label>
+                <textarea id="steps_text" name="steps_text" rows="5" placeholder="Uzvāri makaronus&#10;Pagatavo mērci&#10;Sajauc kopā" required></textarea>
             </div>
 
             <div class="form-field">
-                <label for="tips">Padomi, katrs jaunā rindā</label>
-                <textarea id="tips" name="tips" rows="3" placeholder="Pasniedz karstu&#10;Pievieno vairāk siera"></textarea>
+                <label for="tips_text">Padomi, katrs jaunā rindā</label>
+                <textarea id="tips_text" name="tips_text" rows="3" placeholder="Pasniedz karstu&#10;Pievieno vairāk siera"></textarea>
             </div>
 
             <button type="submit" class="button button--primary">Saglabāt recepti</button>

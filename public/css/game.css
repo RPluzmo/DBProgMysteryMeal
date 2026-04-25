@@ -44,7 +44,7 @@
     display: block;
     border-radius: 24px;
     border: 1px solid var(--color-border);
-    background: linear-gradient(180deg, #ffd8e5 0%, #fff4f7 40%, #ffe4ec 100%);
+    background: linear-gradient(180deg, #dbcfff 0%, #f4f0ff 40%, #e8ddff 100%);
 }
 
 .leaderboard-preview {

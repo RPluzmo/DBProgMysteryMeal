@@ -16,6 +16,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', DashboardController::class)->name('dashboard');
 Route::get('/leaderboard', LeaderboardController::class)->name('leaderboard');
+Route::get('/uploads/{path}', [CustomRecipeController::class, 'image'])
+    ->where('path', '.*')
+    ->name('uploads.show');
 
 Route::post('/recipes/search', [RecipeController::class, 'search'])->name('recipes.search');
 Route::post('/game-scores', [GameScoreController::class, 'store'])->name('game-scores.store');
@@ -31,6 +34,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [LogoutController::class, 'store'])->name('logout');
     Route::post('/favorites/toggle', [FavoriteController::class, 'toggle'])->name('favorites.toggle');
     Route::post('/custom-recipes', [CustomRecipeController::class, 'store'])->name('custom-recipes.store');
+    Route::get('/my-recipes/{customRecipe}/edit', [CustomRecipeController::class, 'edit'])->name('custom-recipes.edit');
+    Route::put('/my-recipes/{customRecipe}', [CustomRecipeController::class, 'update'])->name('custom-recipes.update');
 });
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {

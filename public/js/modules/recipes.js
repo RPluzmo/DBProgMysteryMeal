@@ -14,11 +14,11 @@ export function initRecipesModule(state) {
         event.preventDefault();
 
         if (!state.routes.search) {
-            setFeedback(feedback, 'Recepšu meklēšanas maršruts nav pieejams.', true);
+            setFeedback(feedback, 'Recesu meklesanas marsruts nav pieejams.', true);
             return;
         }
 
-        setFeedback(feedback, 'Meklēju receptes...', false);
+        setFeedback(feedback, 'Mekleju receptes...', false);
 
         const formData = new FormData(form);
 

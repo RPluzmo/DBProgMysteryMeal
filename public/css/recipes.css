@@ -33,12 +33,12 @@
     border-radius: var(--radius-lg);
     border: 1px solid var(--color-border);
     background: white;
-    box-shadow: 0 12px 26px rgba(166, 30, 77, 0.08);
+    box-shadow: 0 12px 26px rgba(74, 32, 182, 0.14);
 }
 
 .recipe-card__media {
     aspect-ratio: 16 / 9;
-    background: linear-gradient(135deg, #ffd8e4, #ffb4c9);
+    background: linear-gradient(135deg, #d8c6ff, #b79bff);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -81,12 +81,12 @@
     padding: 7px 10px;
     font-size: 0.82rem;
     font-weight: bold;
-    background: rgba(214, 51, 108, 0.08);
+    background: rgba(109, 61, 226, 0.12);
     color: var(--color-primary-dark);
 }
 
 .badge--soft {
-    background: #ffe7ee;
+    background: #efe6ff;
     color: var(--color-muted);
 }
 
@@ -104,7 +104,7 @@
 }
 
 .favorite-btn.is-active {
-    background: linear-gradient(135deg, #e64980, #c2255c);
+    background: linear-gradient(135deg, #7d5bff, #5633ca);
     color: white;
     border: 0;
 }

@@ -85,7 +85,7 @@ class RecipeSearchService
                     'key' => 'custom-' . $recipe->id,
                     'source' => 'custom',
                     'title' => $recipe->title,
-                    'image' => $recipe->image_url ?: $this->resolveRecipeImage($recipe->title, $available, $missing),
+                    'image' => $this->toPublicImageUrl($recipe->image_url) ?: $this->resolveRecipeImage($recipe->title, $available, $missing),
                     'cook_time' => $recipe->cook_minutes,
                     'servings' => null,
                     'match_percent' => $matchPercent,
@@ -622,5 +622,18 @@ class RecipeSearchService
     protected function aiProvider(): string
     {
         return (string) config('services.ai.provider', 'gemini');
+    }
+
+    protected function toPublicImageUrl(?string $imagePath): ?string
+    {
+        if (! $imagePath) {
+            return null;
+        }
+
+        if (str_starts_with($imagePath, 'http://') || str_starts_with($imagePath, 'https://')) {
+            return $imagePath;
+        }
+
+        return route('uploads.show', ['path' => ltrim($imagePath, '/')]);
     }
 }
