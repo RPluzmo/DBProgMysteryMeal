@@ -28,6 +28,7 @@ export function initRecipesModule(state) {
                 source: formData.get('source'),
                 max_time: formData.get('max_time') || null,
                 include_ai_help: formData.get('include_ai_help') === '1',
+                include_partial: formData.get('include_partial') === '1',
             }, state.csrfToken);
 
             state.searchResults = data.recipes ?? [];

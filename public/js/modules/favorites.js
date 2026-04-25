@@ -17,7 +17,7 @@ function renderRecipeCard(recipe, compact = false) {
     const favoriteActive = isFavorite(recipe.key);
     const media = recipe.image
         ? `<img src="${escapeHtml(recipe.image)}" alt="${escapeHtml(recipe.title)}">`
-        : `<div class="recipe-card__placeholder">${recipe.source === 'ai' ? '🤖' : '🍽️'}</div>`;
+        : `<div class="recipe-card__placeholder">${recipe.source === 'ai' ? 'AI' : 'RECIPE'}</div>`;
 
     const renderList = (items, limit) => items
         .slice(0, limit)
@@ -66,6 +66,8 @@ function renderRecipeCard(recipe, compact = false) {
                         <ul class="recipe-list">${renderList(recipe.tips, compact ? 2 : 3)}</ul>
                     </div>
                 ` : ''}
+
+                ${recipe.serving_hint ? `<p class="recipe-card__summary"><strong>Pasniegšana:</strong> ${escapeHtml(recipe.serving_hint)}</p>` : ''}
 
                 <div class="recipe-actions">
                     ${

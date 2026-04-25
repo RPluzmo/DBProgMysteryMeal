@@ -37,6 +37,11 @@
         </div>
 
         <label class="checkbox-field">
+            <input type="checkbox" name="include_partial" value="1">
+            <span>Rādīt arī receptes, kurām pietrūkst sastāvdaļas</span>
+        </label>
+
+        <label class="checkbox-field">
             <input
                 type="checkbox"
                 name="include_ai_help"

@@ -24,6 +24,7 @@ class RecipeController extends Controller
             'source' => ['required', 'in:api,ai'],
             'max_time' => ['nullable', 'integer', 'min:1', 'max:300'],
             'include_ai_help' => ['nullable', 'boolean'],
+            'include_partial' => ['nullable', 'boolean'],
         ], [
             'ingredients.required' => 'Lūdzu ievadi vismaz vienu produktu.',
         ]);
@@ -44,16 +45,21 @@ class RecipeController extends Controller
         }
 
         try {
+            $includePartial = (bool) ($validated['include_partial'] ?? false);
+
             $recipes = $this->recipeSearchService->search(
                 $validated['source'],
                 $ingredients,
                 isset($validated['max_time']) ? (int) $validated['max_time'] : null,
                 (bool) ($validated['include_ai_help'] ?? false),
+                $includePartial,
             );
 
             if ($recipes === []) {
                 return response()->json([
-                    'message' => 'No ievadītajiem produktiem receptes neizdevās atrast.',
+                    'message' => $includePartial
+                        ? 'No ievadītajiem produktiem receptes neizdevās atrast.'
+                        : 'Pilnas receptes ar tikai šiem produktiem neizdevās atrast. Pamēģini atzīmēt izvēli receptēm ar trūkstošām sastāvdaļām.',
                 ], 422);
             }
 

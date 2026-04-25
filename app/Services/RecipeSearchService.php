@@ -15,10 +15,15 @@ class RecipeSearchService
     ) {
     }
 
-    public function search(string $source, array $ingredients, ?int $maxTime = null, bool $includeAiHelp = false): array
-    {
+    public function search(
+        string $source,
+        array $ingredients,
+        ?int $maxTime = null,
+        bool $includeAiHelp = false,
+        bool $includePartial = false
+    ): array {
         if ($source === 'ai') {
-            return $this->searchWithAi($ingredients, $maxTime);
+            return $this->searchWithAi($ingredients, $maxTime, $includePartial);
         }
 
         $recipes = array_merge(
@@ -28,6 +33,10 @@ class RecipeSearchService
 
         $recipes = $this->deduplicateRecipes($recipes);
 
+        if (! $includePartial) {
+            $recipes = $this->onlyCompleteRecipes($recipes);
+        }
+
         usort($recipes, function (array $left, array $right) {
             return [$right['match_percent'], count($left['missing_ingredients']), $left['cook_time'] ?? 999]
                 <=>
@@ -35,10 +44,14 @@ class RecipeSearchService
         });
 
         if ($includeAiHelp && $this->aiEnabled() && count($recipes) > 0) {
-            $recipes = $this->enhanceRecipesWithAi($ingredients, array_slice($recipes, 0, 6));
+            $recipes = $this->enhanceRecipesWithAi(
+                ingredients: $ingredients,
+                recipes: array_slice($recipes, 0, 6),
+                includePartial: $includePartial,
+            );
         }
 
-        return $recipes;
+        return array_values($recipes);
     }
 
     protected function searchLocalRecipes(array $ingredients, ?int $maxTime = null): array
@@ -72,7 +85,7 @@ class RecipeSearchService
                     'key' => 'custom-' . $recipe->id,
                     'source' => 'custom',
                     'title' => $recipe->title,
-                    'image' => $recipe->image_url,
+                    'image' => $recipe->image_url ?: $this->resolveRecipeImage($recipe->title, $available, $missing),
                     'cook_time' => $recipe->cook_minutes,
                     'servings' => null,
                     'match_percent' => $matchPercent,
@@ -159,7 +172,11 @@ class RecipeSearchService
                     'key' => 'api-' . $recipe['id'],
                     'source' => 'api',
                     'title' => $detail['title'] ?? $recipe['title'],
-                    'image' => $detail['image'] ?? $recipe['image'] ?? null,
+                    'image' => $detail['image'] ?? $recipe['image'] ?? $this->resolveRecipeImage(
+                        $detail['title'] ?? $recipe['title'],
+                        $availableIngredients,
+                        $missingIngredients
+                    ),
                     'cook_time' => $cookTime,
                     'servings' => $detail['servings'] ?? null,
                     'match_percent' => (int) round($usedCount / max(1, $usedCount + $missingCount) * 100),
@@ -178,7 +195,7 @@ class RecipeSearchService
             ->all();
     }
 
-    protected function searchWithAi(array $ingredients, ?int $maxTime = null): array
+    protected function searchWithAi(array $ingredients, ?int $maxTime = null, bool $includePartial = false): array
     {
         if (! $this->aiEnabled()) {
             throw new RuntimeException('AI režīms nav pieejams, jo nav norādīta API atslēga izvēlētajam pakalpojuma sniedzējam.');
@@ -233,31 +250,41 @@ class RecipeSearchService
             'additionalProperties' => false,
         ];
 
-        $responseData = $this->callAiProvider(
-            systemPrompt: 'Tu esi kulinārijas asistents latviešu valodā. Atbildi tikai korektā JSON formātā.',
-            userPrompt: sprintf(
-                'Lietotāja produkti: %s. Izveido 3 reālistiskas receptes latviešu valodā. Ja ir norādīts maksimālais laiks, nepārsniedz to. Maksimālais gatavošanas laiks: %s minūtes. Norādi arī trūkstošās sastāvdaļas, lai recepti var pilnībā pabeigt.',
+        $userPrompt = $includePartial
+            ? sprintf(
+                'Lietotāja produkti: %s. Izveido 3 reālistiskas receptes latviešu valodā. Atļauts piedāvāt receptes, kurām var trūkt dažas sastāvdaļas. Maksimālais gatavošanas laiks: %s minūtes. Norādi pieejamās un trūkstošās sastāvdaļas.',
                 implode(', ', $ingredients),
                 $maxTime ?? 999
-            ),
+            )
+            : sprintf(
+                'Lietotāja produkti: %s. Izveido līdz 3 reālistiskas receptes latviešu valodā, izmantojot tikai šos produktus un elementāras pieliekamā sastāvdaļas, piemēram, sāli, piparus vai ūdeni. Neprasi papildu sastāvdaļas. missing_ingredients masīvam jābūt tukšam. Maksimālais gatavošanas laiks: %s minūtes.',
+                implode(', ', $ingredients),
+                $maxTime ?? 999
+            );
+
+        $responseData = $this->callAiProvider(
+            systemPrompt: 'Tu esi kulinārijas asistents latviešu valodā. Atbildi tikai korektā JSON formātā.',
+            userPrompt: $userPrompt,
             schema: $schema
         );
 
-        return collect($responseData['recipes'] ?? [])
+        $recipes = collect($responseData['recipes'] ?? [])
             ->map(function (array $recipe) {
                 $availableCount = count($recipe['available_ingredients'] ?? []);
                 $missingCount = count($recipe['missing_ingredients'] ?? []);
+                $availableIngredients = array_values($recipe['available_ingredients'] ?? []);
+                $missingIngredients = array_values($recipe['missing_ingredients'] ?? []);
 
                 return [
                     'key' => 'ai-' . Str::slug($recipe['title']) . '-' . Str::lower(Str::random(6)),
                     'source' => 'ai',
                     'title' => $recipe['title'],
-                    'image' => null,
+                    'image' => $this->resolveRecipeImage($recipe['title'], $availableIngredients, $missingIngredients),
                     'cook_time' => (int) $recipe['cook_time'],
                     'servings' => (int) $recipe['servings'],
                     'match_percent' => (int) round($availableCount / max(1, $availableCount + $missingCount) * 100),
-                    'available_ingredients' => $recipe['available_ingredients'] ?? [],
-                    'missing_ingredients' => $recipe['missing_ingredients'] ?? [],
+                    'available_ingredients' => $availableIngredients,
+                    'missing_ingredients' => $missingIngredients,
                     'summary' => $recipe['summary'],
                     'instructions' => $recipe['instructions'] ?? [],
                     'tips' => $recipe['tips'] ?? [],
@@ -268,9 +295,11 @@ class RecipeSearchService
             })
             ->values()
             ->all();
+
+        return $includePartial ? $recipes : $this->onlyCompleteRecipes($recipes);
     }
 
-    protected function enhanceRecipesWithAi(array $ingredients, array $recipes): array
+    protected function enhanceRecipesWithAi(array $ingredients, array $recipes, bool $includePartial): array
     {
         $schema = [
             'type' => 'object',
@@ -323,7 +352,7 @@ class RecipeSearchService
         $enhancedByKey = collect($responseData['recipes'] ?? [])->keyBy('recipe_key');
 
         return collect($recipes)
-            ->map(function (array $recipe) use ($enhancedByKey) {
+            ->map(function (array $recipe) use ($enhancedByKey, $includePartial) {
                 $extra = $enhancedByKey->get($recipe['key']);
 
                 if (! $extra) {
@@ -335,10 +364,12 @@ class RecipeSearchService
                     $extra['tips'] ?? [],
                 )));
 
-                $recipe['missing_ingredients'] = array_values(array_unique(array_merge(
-                    $recipe['missing_ingredients'] ?? [],
-                    $extra['smart_missing_ingredients'] ?? [],
-                )));
+                if ($includePartial) {
+                    $recipe['missing_ingredients'] = array_values(array_unique(array_merge(
+                        $recipe['missing_ingredients'] ?? [],
+                        $extra['smart_missing_ingredients'] ?? [],
+                    )));
+                }
 
                 $recipe['serving_hint'] = $extra['serving_hint'] ?? null;
 
@@ -505,6 +536,47 @@ class RecipeSearchService
             ->take(6)
             ->values()
             ->all();
+    }
+
+    protected function onlyCompleteRecipes(array $recipes): array
+    {
+        return array_values(array_filter($recipes, fn (array $recipe) => empty($recipe['missing_ingredients'])));
+    }
+
+    protected function resolveRecipeImage(string $title, array $availableIngredients = [], array $missingIngredients = []): string
+    {
+        $haystack = Str::lower(implode(' ', array_merge([$title], $availableIngredients, $missingIngredients)));
+
+        $imageByKeyword = [
+            'pasta' => 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?auto=format&fit=crop&w=1200&q=80',
+            'makaroni' => 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?auto=format&fit=crop&w=1200&q=80',
+            'chicken' => 'https://images.unsplash.com/photo-1604503468506-a8da13d82791?auto=format&fit=crop&w=1200&q=80',
+            'vista' => 'https://images.unsplash.com/photo-1604503468506-a8da13d82791?auto=format&fit=crop&w=1200&q=80',
+            'salad' => 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=1200&q=80',
+            'salāti' => 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=1200&q=80',
+            'rice' => 'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=1200&q=80',
+            'rīsi' => 'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=1200&q=80',
+            'soup' => 'https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=1200&q=80',
+            'zupa' => 'https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=1200&q=80',
+            'omelette' => 'https://images.unsplash.com/photo-1510693206972-df098062cb71?auto=format&fit=crop&w=1200&q=80',
+            'omlete' => 'https://images.unsplash.com/photo-1510693206972-df098062cb71?auto=format&fit=crop&w=1200&q=80',
+            'sandwich' => 'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=1200&q=80',
+            'maize' => 'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=1200&q=80',
+            'fish' => 'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=1200&q=80',
+            'lasis' => 'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=1200&q=80',
+            'dessert' => 'https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?auto=format&fit=crop&w=1200&q=80',
+            'cake' => 'https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?auto=format&fit=crop&w=1200&q=80',
+            'pancake' => 'https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=1200&q=80',
+            'brokastis' => 'https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=1200&q=80',
+        ];
+
+        foreach ($imageByKeyword as $keyword => $image) {
+            if (Str::contains($haystack, $keyword)) {
+                return $image;
+            }
+        }
+
+        return 'https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=1200&q=80';
     }
 
     protected function deduplicateRecipes(array $recipes): array
