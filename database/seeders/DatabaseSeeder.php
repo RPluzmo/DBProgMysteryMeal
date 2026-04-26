@@ -14,7 +14,7 @@ class DatabaseSeeder extends Seeder
             ['email' => 'admin@admin.lv'],
             [
                 'name' => 'Admin',
-                'password' => 'qwe',
+                'password' => 'password',
                 'role' => User::ROLE_ADMIN,
                 'is_active' => true,
             ]
@@ -22,91 +22,79 @@ class DatabaseSeeder extends Seeder
 
         $recipes = [
             [
-                'title' => '5 Min Ramen Upgrade',
-                'description' => 'Leta studentu recepte no instant ramen, olas un dārzeņiem.',
-                'cook_minutes' => 8,
+                'title' => 'Roltons',
+                'description' => 'Kā gan bez roltoniem.',
+                'cook_minutes' => 5,
                 'difficulty' => 'Viegli',
-                'image_url' => 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=1200&q=80',
-                'ingredients' => ['Instant noodles', 'Egg', 'Frozen vegetables', 'Soy sauce', 'Garlic'],
+                'image_url' => 'https://i.redd.it/i5ajtzdgg1gg1.jpeg',
+                'ingredients' => ['Instant noodles',],
                 'steps' => [
-                    'Uzvāri nūdeles pēc instrukcijas.',
-                    'Pievieno saldēto dārzeņu maisījumu.',
-                    'Ieputo olu un iemaisi zupā.',
-                    'Pagaršo ar sojas mērci un ķiploku.',
+                    'Sadabū roltona paciņu.',
+                    'Uzvāri ūdeni.',
+                    'Izpako roltona paciņu un ieliec saturu verdošajā ūdenī.',
+                    'Sadabū karoti vai dakšinu.. Labu apetīti!',
                 ],
                 'tips' => [
-                    'Ja ir siers, pievieno karoti krēmīgumam.',
-                    'Var pievienot arī konservētu tunci.',
+                    'Eļļu atstāj iepakojumā.',
+                    'Ja ir aizķērusies kāda karote ar krējumu droši pieliec klāt!'
                 ],
             ],
             [
-                'title' => 'One Pan Chicken Rice',
-                'description' => 'Viena panna, maz trauku, daudz porciju.',
-                'cook_minutes' => 28,
+                'title' => 'Kartupelis',
+                'description' => 'Kas var būt vienkāršāks par karstu kartupeli?',
+                'cook_minutes' => 20,
                 'difficulty' => 'Vidēji',
-                'image_url' => 'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=1200&q=80',
-                'ingredients' => ['Chicken', 'Rice', 'Onion', 'Garlic', 'Paprika', 'Salt', 'Pepper'],
+                'image_url' => 'https://external-preview.redd.it/very-hot-potato-v0-NHEyZnc2bGs1Z3ZiMaGfJgspJoh_XDDB610kwfqRgbnokd2pkdKuHFh_kauI.png?format=pjpg&auto=webp&s=248b8ca5ce64be3e1ca9cb3a8189ea944b3e6e08',
+                'ingredients' => ['Potato'],
                 'steps' => [
-                    'Apcep vistu ar sīpolu un ķiploku.',
-                    'Pievieno rīsus un īsi apgrauzdē.',
-                    'Pielej ūdeni, pievieno papriku, sāli un piparus.',
-                    'Sautē zem vāka līdz rīsi gatavi.',
+                    'Sadabū kartupeli',
+                    'Nomizo un ievieto katlā ar ūdeni',
+                    'Pavāri uz plīts kādu labu laiciņu.',
+                    'Paņem dakšiņu un ēd kartupeli.',
                 ],
                 'tips' => [
-                    'Labi glabājas ledusskapī 2 dienas.',
+                    'Kartupelis ir baigi karsts',
                 ],
             ],
             [
-                'title' => 'Microwave Potato Bowl',
-                'description' => 'Super vienkāršs vakariņu variants ar kartupeļiem un sieru.',
+                'title' => 'Pelmeņi',
+                'description' => 'Make pelmeņi not war',
                 'cook_minutes' => 12,
                 'difficulty' => 'Viegli',
-                'image_url' => 'https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=1200&q=80',
-                'ingredients' => ['Potato', 'Cheese', 'Sour cream', 'Salt', 'Pepper'],
+                'image_url' => 'https://ih1.redbubble.net/image.3277393993.3891/bg,f8f8f8-flat,750x,075,f-pad,750x1000,f8f8f8.jpg',
+                'ingredients' => ['Pelmeņi', 'Sour cream'],
                 'steps' => [
-                    'Sadursti kartupeļus un karsē mikroviļņu krāsnī līdz mīksti.',
-                    'Pārgriez uz pusēm un pievieno rīvētu sieru.',
-                    'Virsū liec krējumu, sāli un piparus.',
+                    'Ielej katlā ūdeni un gaidi, kamēr tas sāk burbuļot.',
+                    'Izber pelmeņus verdošajā ūdenī.',
+                    'AK jā! Sargi acis un rokas no karstā ūdens!',
+                    'Apmaisi, citādi tie visi draudzīgi pielīmēsies pie katla.',
+                    'Kad pelmeņi uzpeld augšā un izskatās padevušies dzīvē, tie ir gatavi maltītei. 😀',
                 ],
                 'tips' => [
-                    'Var pievienot pupiņas vai bekona gabaliņus.',
+                    'Ja gadās pavārīt nedaudz par ilgu, iegūsi brīnišķīgu gaļas zupu ar mīklas klučiem.',
+                    'Vakardienas vārītie pelmeņi, uzcepti uz pannas, ir Michelin zvaigznes vērti.'
                 ],
             ],
             [
-                'title' => 'Tuna Pasta Budget Mix',
-                'description' => 'Lēta un sātīga pasta ar konservētu tunci.',
-                'cook_minutes' => 15,
+                'title' => 'Spagetī makaroni ',
+                'description' => 'Ēdiens, kuru nav iespējams uzvārīt vienai personai. Tu domā, ka paņēmi maz, bet beigās pietiek visai kāpņu telpai.',
+                'cook_minutes' => 20,
                 'difficulty' => 'Viegli',
-                'image_url' => 'https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=1200&q=80',
-                'ingredients' => ['Pasta', 'Tuna', 'Tomato sauce', 'Onion', 'Garlic'],
+                'image_url' => 'https://upload.wikimedia.org/wikipedia/commons/2/2a/Spaghetti_al_Pomodoro.JPG',
+                'ingredients' => ['spaghetti', 'salt', 'ketchup', 'sausage', 'cheese'],
                 'steps' => [
-                    'Uzvāri pastu.',
-                    'Apcep sīpolu un ķiploku, pievieno tomātu mērci.',
-                    'Iemaisi tunci un gatavo 2-3 min.',
-                    'Sajauc ar pastu un pasniedz.',
+                    'Ielej katlā ūdeni, uzvāri un ieber sāli.',
+                    'Mēģini ielikt spageti katlā. Saproti, ka tie ir par garu.',
+                    'Pārlauz spageti uz pusēm (un liec itāļiem kaut kur pasaulē nobirdināt asaru).',
+                    'Nokās ūdeni izlietnē, cenšoties neapdedzināt seju ar pirtij cienīgu tvaika mākoni.',
+                    'Samaisi ar to, kas atrodams ledusskapī, un sauc sevi par šefpavāru.🧑‍🍳'
                 ],
                 'tips' => [
-                    'Pievieno čili, ja gribas asāku garšu.',
+                    'Ja makaroni paliek pāri, nākamajā dienā tos var uzcept uz pannas ar olu. Vai arī nē, man tas ītsti nerūp.'
                 ],
-            ],
-            [
-                'title' => 'Egg Fried Rice Leftover Style',
-                'description' => 'Klasika no vakardienas rīsiem un ledusskapja atlikumiem.',
-                'cook_minutes' => 10,
-                'difficulty' => 'Viegli',
-                'image_url' => 'https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=1200&q=80',
-                'ingredients' => ['Rice', 'Egg', 'Frozen vegetables', 'Soy sauce', 'Garlic'],
-                'steps' => [
-                    'Pannā sakarsē eļļu un īsi apcep ķiploku.',
-                    'Pievieno rīsus un saldētos dārzeņus.',
-                    'Iemaisi sakultu olu un sojas mērci.',
-                    'Cep līdz viss karsts un vienmērīgs.',
-                ],
-                'tips' => [
-                    'Vislabāk strādā ar iepriekš vārītiem, atdzesētiem rīsiem.',
-                ],
-            ],
+            ]
         ];
+        
 
         foreach ($recipes as $recipe) {
             CustomRecipe::query()->updateOrCreate(

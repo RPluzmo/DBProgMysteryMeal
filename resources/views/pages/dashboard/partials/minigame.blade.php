@@ -1,7 +1,18 @@
+@php
+    $modeLabels = [
+        'gradual' => 'Pakapenisks rezims',
+        'fast' => 'Atrais rezims',
+    ];
+    $leaderboardByMode = $appData['leaderboardByMode'] ?? [
+        'gradual' => [],
+        'fast' => [],
+    ];
+@endphp
+
 <section class="panel" id="game">
     <div class="panel__head">
-        <h2>Mini-game: Raining Food</h2>
-        <p>Noķer tikai ēdienu. Ja noķersi svešķermeni, spēle beigsies.</p>
+        <h2>Minigame</h2>
+        <p>Ķer tikai ēdienu. Ja noķersi svešķermeni, spēle beigsies.</p>
     </div>
 
     <div class="game-stats">
@@ -16,24 +27,24 @@
         </div>
 
         <div class="stat-box">
-            <span>Tavs rekords</span>
+            <span>Tavs rekords <strong><span id="game-mode-label-personal">Pakāpenisks režims</span></strong></span>
             <strong id="personal-best">{{ $appData['scores']['personalBest'] }}</strong>
         </div>
 
         <div class="stat-box">
-            <span>Globālais rekords</span>
+            <span>Globālais rekords <strong><span id="game-mode-label-global">Pakāpenisks režims</span></strong></span>
             <strong id="global-best">{{ $appData['scores']['globalBest'] }}</strong>
         </div>
     </div>
 
     <div class="game-toolbar">
-        <button id="game-start-btn" type="button" class="button button--primary">Sakt speli</button>
-        <span class="game-toolbar__hint">Bīdi "Grozu" ar peli vai tastatūras A / D pogām</span>
+        <button id="game-start-btn" type="button" class="button button--primary">Sākt spēli</button>
+        <span class="game-toolbar__hint">Bīdi "GROZU" ar peli vai tastaturas A / D pogām</span>
     </div>
 
     <div class="game-mode-switch" id="game-mode-switch">
         <button id="game-mode-gradual" type="button" class="button button--secondary is-active">Pakāpenisks ātrums</button>
-        <button id="game-mode-fast" type="button" class="button button--secondary">Ātrs režīms</button>
+        <button id="game-mode-fast" type="button" class="button button--secondary">Ātrais režīms</button>
     </div>
 
     <canvas id="game-canvas" width="960" height="520"></canvas>
@@ -41,26 +52,34 @@
 
     <div class="leaderboard-preview">
         <div class="panel__head panel__head--compact">
-            <h2>Top 5 rezultāti</h2>
-            <a href="{{ route('leaderboard') }}">Skatīt pilno leaderboard</a>
+            <h2>Top rezultati</h2>
         </div>
 
-        @if (count($appData['leaderboard']) > 0)
-            <div class="leaderboard-list">
-                @foreach ($appData['leaderboard'] as $entry)
-                    <div class="leaderboard-item">
-                        <strong>{{ $entry['name'] }}</strong>
-                        <span>{{ $entry['score'] }} punkti</span>
-                        <span>{{ $entry['survival_seconds'] }} s</span>
-                    </div>
-                @endforeach
-            </div>
-        @else
-            <div class="empty-state">
-                <div>
-                    <strong>Vēl nav rezultātu</strong>
-                </div>
-            </div>
-        @endif
+        <div class="leaderboard-split">
+            @foreach ($modeLabels as $modeKey => $modeLabel)
+                <article class="leaderboard-mode-box">
+                    <h3>{{ $modeLabel }}</h3>
+
+                    @if (count($leaderboardByMode[$modeKey] ?? []) > 0)
+                        <div class="leaderboard-list">
+                            @foreach ($leaderboardByMode[$modeKey] as $entry)
+                                <div class="leaderboard-item">
+                                    <strong>{{ $entry['name'] }}</strong>
+                                    <span>{{ $entry['score'] }} punkti</span>
+                                    <span>{{ $entry['survival_seconds'] }} s</span>
+                                </div>
+                            @endforeach
+                        </div>
+                    @else
+                        <div class="empty-state empty-state--compact">
+                            <div>
+                                <strong>Vēl nav rezultātu</strong>
+                            </div>
+                        </div>
+                    @endif
+                </article>
+            @endforeach
+        </div>
     </div>
 </section>
+

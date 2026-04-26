@@ -10,15 +10,15 @@
         <nav class="navbar__nav">
             <a href="{{ route('dashboard') }}#recipes">Receptes</a>
             <a href="{{ route('dashboard') }}#favorites">Favorīti</a>
+            <a href="{{ route('dashboard') }}#custom-recipes">Mana recepte</a>
             <a href="{{ route('dashboard') }}#game">Minigame</a>
             <a href="{{ route('leaderboard') }}">Leaderboard</a>
 
             @auth
-                <a href="{{ route('dashboard') }}#custom-recipes">Mana recepte</a>
+
                 <a href="{{ route('profile.edit') }}">Profils</a>
                 @if (auth()->user()->isAdmin())
                     <a href="{{ route('admin.dashboard') }}">Admins</a>
-                    <a href="{{ route('admin.roles.index') }}">Lomu panelis</a>
                 @endif
                 <span class="navbar__user">Sveiks, {{ auth()->user()->name }}</span>
                 <form method="POST" action="{{ route('logout') }}" class="navbar__form">

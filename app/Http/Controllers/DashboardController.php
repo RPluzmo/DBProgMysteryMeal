@@ -6,13 +6,17 @@ use App\Models\CustomRecipe;
 use App\Models\FavoriteRecipe;
 use App\Models\GameScore;
 use App\Models\User;
+use App\Services\IngredientNormalizer;
 use App\Services\RecipeSearchService;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request, RecipeSearchService $recipeSearchService)
-    {
+    public function __invoke(
+        Request $request,
+        RecipeSearchService $recipeSearchService,
+        IngredientNormalizer $normalizer
+    ) {
         $sessionId = $request->session()->getId();
         $user = $request->user();
 
@@ -63,33 +67,17 @@ class DashboardController extends Controller
             ->values()
             ->all();
 
+        $scoreSummary = $this->buildScoreSummary($user?->id, $sessionId);
+        $leaderboardByMode = $this->buildLeaderboardByMode();
+
         return view('pages.dashboard.index', [
             'appData' => [
                 'favorites' => $favorites,
                 'customRecipes' => $customRecipes,
-                'scores' => [
-                    'personalBest' => (int) GameScore::query()
-                        ->when(
-                            $user,
-                            fn ($query) => $query->where('user_id', $user->id),
-                            fn ($query) => $query->where('session_id', $sessionId)
-                        )
-                        ->max('score'),
-                    'globalBest' => (int) GameScore::query()->max('score'),
-                ],
-                'leaderboard' => GameScore::query()
-                    ->with('user:id,name')
-                    ->latest('score')
-                    ->latest('survival_seconds')
-                    ->latest()
-                    ->take(5)
-                    ->get()
-                    ->map(fn (GameScore $score) => [
-                        'name' => $score->user?->name ?? 'Viesis',
-                        'score' => $score->score,
-                        'survival_seconds' => $score->survival_seconds,
-                    ])
-                    ->all(),
+                'scores' => $scoreSummary,
+                'leaderboard' => $leaderboardByMode['gradual'] ?? [],
+                'leaderboardByMode' => $leaderboardByMode,
+                'ingredientCatalog' => $normalizer->ingredientCatalog(),
                 'config' => [
                     'apiEnabled' => $recipeSearchService->apiEnabled(),
                     'aiEnabled' => $recipeSearchService->aiEnabled(),
@@ -111,6 +99,64 @@ class DashboardController extends Controller
         ]);
     }
 
+    protected function buildScoreSummary(?int $userId, string $sessionId): array
+    {
+        $modes = ['gradual', 'fast'];
+        $byMode = [];
+
+        foreach ($modes as $mode) {
+            $personalBest = (int) GameScore::query()
+                ->where('mode', $mode)
+                ->when(
+                    $userId,
+                    fn ($query) => $query->where('user_id', $userId),
+                    fn ($query) => $query->where('session_id', $sessionId)
+                )
+                ->max('score');
+
+            $globalBest = (int) GameScore::query()
+                ->where('mode', $mode)
+                ->max('score');
+
+            $byMode[$mode] = [
+                'personalBest' => $personalBest,
+                'globalBest' => $globalBest,
+            ];
+        }
+
+        return [
+            'currentMode' => 'gradual',
+            'byMode' => $byMode,
+            'personalBest' => $byMode['gradual']['personalBest'] ?? 0,
+            'globalBest' => $byMode['gradual']['globalBest'] ?? 0,
+        ];
+    }
+
+    protected function buildLeaderboardByMode(): array
+    {
+        $modeLabels = ['gradual', 'fast'];
+        $result = [];
+
+        foreach ($modeLabels as $mode) {
+            $result[$mode] = GameScore::query()
+                ->where('mode', $mode)
+                ->with('user:id,name')
+                ->orderByDesc('score')
+                ->orderByDesc('survival_seconds')
+                ->latest()
+                ->take(5)
+                ->get()
+                ->map(fn (GameScore $score) => [
+                    'name' => $score->user?->name ?? 'Viesis',
+                    'score' => $score->score,
+                    'survival_seconds' => $score->survival_seconds,
+                ])
+                ->all();
+        }
+
+        return $result;
+    }
+
     protected function toPublicImageUrl(?string $imagePath): ?string
     {
         if (! $imagePath) {
@@ -124,3 +170,4 @@ class DashboardController extends Controller
         return route('uploads.show', ['path' => ltrim($imagePath, '/')]);
     }
 }
+

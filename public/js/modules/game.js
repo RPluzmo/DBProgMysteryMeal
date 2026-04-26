@@ -11,12 +11,18 @@ export function initGameModule(state) {
     const timeElement = $('#game-time');
     const personalBestElement = $('#personal-best');
     const globalBestElement = $('#global-best');
+    const personalModeLabel = $('#game-mode-label-personal');
+    const globalModeLabel = $('#game-mode-label-global');
 
     if (!canvas || !startButton) {
         return;
     }
 
     const ctx = canvas.getContext('2d');
+    const modeLabels = {
+        gradual: 'Pakāpenisks režīms',
+        fast: 'Ātrais režīms',
+    };
 
     const game = {
         running: false,
@@ -28,7 +34,7 @@ export function initGameModule(state) {
         survivalMs: 0,
         spawnTimer: 0,
         elapsedSinceStart: 0,
-        mode: 'gradual',
+        mode: state.scores?.currentMode === 'fast' ? 'fast' : 'gradual',
         basket: {
             x: 420,
             y: 450,
@@ -40,9 +46,37 @@ export function initGameModule(state) {
             left: false,
             right: false,
         },
-        foods: ['\uD83C\uDF4E', '\uD83E\uDDC3', '\uD83C\uDF5D', '\uD83E\uDDC7', '\uD83C\uDF45', '\uD83E\uDD56', '\uD83E\uDD5A', '\uD83C\uDF5E', '\uD83C\uDF4C'],
-        hazards: ['\uD83C\uDF54', '\uD83C\uDF5F', '\uD83C\uDF6C', '\uD83E\uDDEA', '\uD83E\uDEA8', '\uD83E\uDDB4'],
+        foods: ['🍎', '🍌', '🍅', '🍕', '🍺', '🥪', '🍊', '🧇', '🍉'],
+        hazards: ['🏀', '🔪', '💣', '🪩', '🧨', '🧪'],
     };
+
+    function getModeScore(mode) {
+        const byMode = state.scores?.byMode ?? {};
+        return byMode[mode] ?? {
+            personalBest: 0,
+            globalBest: 0,
+        };
+    }
+
+    function refreshModeBestStats(mode) {
+        const selectedMode = mode === 'fast' ? 'fast' : 'gradual';
+        const modeScore = getModeScore(selectedMode);
+
+        state.scores.currentMode = selectedMode;
+        state.scores.personalBest = Number(modeScore.personalBest ?? 0);
+        state.scores.globalBest = Number(modeScore.globalBest ?? 0);
+
+        personalBestElement.textContent = String(state.scores.personalBest);
+        globalBestElement.textContent = String(state.scores.globalBest);
+
+        if (personalModeLabel) {
+            personalModeLabel.textContent = modeLabels[selectedMode];
+        }
+
+        if (globalModeLabel) {
+            globalModeLabel.textContent = modeLabels[selectedMode];
+        }
+    }
 
     function updateModeButtons() {
         if (gradualModeButton) {
@@ -56,15 +90,17 @@ export function initGameModule(state) {
 
     function setMode(mode) {
         if (game.running) {
-            status.textContent = 'Režīmu var nomainit, kad spēle netiek spēlēta.';
+            status.textContent = 'SPēles ātrumu var mainit, kad spēle ir apturēta.';
             return;
         }
 
-        game.mode = mode;
+        game.mode = mode === 'fast' ? 'fast' : 'gradual';
         updateModeButtons();
-        status.textContent = mode === 'fast'
-            ? 'Ieslēgts ātrais režīms.'
-            : 'Ieslēgts pakāpenisks režīms.';
+        refreshModeBestStats(game.mode);
+
+        status.textContent = game.mode === 'fast'
+            ? 'Ātrais režīms.'
+            : 'Pakāpenisks režīms.';
     }
 
     function updateStats() {
@@ -85,7 +121,7 @@ export function initGameModule(state) {
     function spawnItem() {
         const isFood = Math.random() < 0.74;
         const speed = game.mode === 'fast'
-            ? (260 + Math.random() * 170)
+            ? (560 + Math.random() * 170)
             : (110 + Math.random() * 90) * (1 + game.elapsedSinceStart / 18000);
 
         game.items.push({
@@ -172,13 +208,24 @@ export function initGameModule(state) {
             const data = await postJson(state.routes.storeGameScore, {
                 score: game.score,
                 survival_seconds: Math.floor(game.survivalMs / 1000),
+                mode: game.mode,
             }, state.csrfToken);
 
-            state.scores.personalBest = data.personal_best ?? state.scores.personalBest;
-            state.scores.globalBest = data.global_best ?? state.scores.globalBest;
+            const nextPersonalByMode = data.personal_best_by_mode ?? {};
+            const nextGlobalByMode = data.global_best_by_mode ?? {};
 
-            personalBestElement.textContent = String(state.scores.personalBest);
-            globalBestElement.textContent = String(state.scores.globalBest);
+            state.scores.byMode = {
+                gradual: {
+                    personalBest: Number(nextPersonalByMode.gradual ?? getModeScore('gradual').personalBest ?? 0),
+                    globalBest: Number(nextGlobalByMode.gradual ?? getModeScore('gradual').globalBest ?? 0),
+                },
+                fast: {
+                    personalBest: Number(nextPersonalByMode.fast ?? getModeScore('fast').personalBest ?? 0),
+                    globalBest: Number(nextGlobalByMode.fast ?? getModeScore('fast').globalBest ?? 0),
+                },
+            };
+
+            refreshModeBestStats(game.mode);
         } catch {
             status.textContent = `${reason} Rezultātu neizdevās saglabāt.`;
         }
@@ -200,7 +247,7 @@ export function initGameModule(state) {
         game.basket.x = Math.max(0, Math.min(game.width - game.basket.width, game.basket.x));
 
         const spawnInterval = game.mode === 'fast'
-            ? 0.30
+            ? 0.10
             : Math.max(0.28, 0.9 - game.elapsedSinceStart / 45000);
 
         if (game.spawnTimer >= spawnInterval) {
@@ -254,8 +301,8 @@ export function initGameModule(state) {
         resetGame();
         game.running = true;
         status.textContent = game.mode === 'fast'
-            ? 'Spēle sākta ātrā režīmā. Veiksmi!'
-            : 'Spēle sākta pakāpeniskā režīmā. Veiksmi!';
+            ? 'Spēle sākta ātrajā režīmā. Veiksmi!'
+            : 'Spēle sākta pakāpeniskajā režīmā. Veiksmi!';
 
         let previousTime = performance.now();
 
@@ -309,5 +356,7 @@ export function initGameModule(state) {
     });
 
     updateModeButtons();
+    refreshModeBestStats(game.mode);
     draw();
 }
+

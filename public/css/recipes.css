@@ -113,10 +113,116 @@
     border: 0;
 }
 
+.recipe-picker-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+
+.ingredient-picker {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+}
+
+.ingredient-picker[hidden] {
+    display: none;
+}
+
+.ingredient-picker__backdrop {
+    position: absolute;
+    inset: 0;
+    border: 0;
+    background: rgba(24, 10, 44, 0.5);
+}
+
+.ingredient-picker__dialog {
+    position: relative;
+    width: min(980px, calc(100% - 32px));
+    max-height: calc(100vh - 40px);
+    margin: 20px auto;
+    padding: 18px;
+    border-radius: var(--radius-xl);
+    background: #fff;
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-soft);
+    overflow: auto;
+}
+
+.ingredient-picker__header,
+.ingredient-picker__footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.ingredient-picker__header {
+    margin-bottom: 12px;
+}
+
+.ingredient-picker__groups {
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.ingredient-group {
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--ingredient-group-accent);
+    background: var(--ingredient-group-bg);
+    padding: 12px;
+}
+
+.ingredient-group h4 {
+    margin: 0 0 10px;
+    color: var(--ingredient-group-accent);
+}
+
+.ingredient-chip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.ingredient-chip {
+    border: 1px solid transparent;
+    background: rgba(255, 255, 255, 0.88);
+    border-radius: 999px;
+    padding: 7px 10px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.ingredient-chip__emoji {
+    line-height: 1;
+}
+
+.ingredient-chip.is-selected {
+    border-color: var(--ingredient-group-accent);
+    background: #ffffff;
+    box-shadow: inset 0 0 0 1px var(--ingredient-group-accent);
+}
+
+.ingredient-picker__footer {
+    margin-top: 14px;
+}
+
 @media (max-width: 768px) {
     .card-grid,
     .card-grid--compact,
     .card-grid--recipes-4 {
+        grid-template-columns: 1fr;
+    }
+
+    .ingredient-picker__groups {
         grid-template-columns: 1fr;
     }
 }

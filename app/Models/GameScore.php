@@ -12,6 +12,7 @@ class GameScore extends Model
         'session_id',
         'score',
         'survival_seconds',
+        'mode',
         'meta',
     ];
 

@@ -3,7 +3,6 @@
         <div class="auth-card">
             <div class="panel__head">
                 <h2>Ielogoties</h2>
-                <p>Piekļūsti favorītiem, savām receptēm un personalizētam leaderboard.</p>
             </div>
 
             <form method="POST" action="{{ route('login.store') }}" class="form-stack">
@@ -25,6 +24,13 @@
 
                 <button type="submit" class="button button--primary">Ielogoties</button>
             </form>
+
+            <div>
+                <h2>admin@admin.lv</h2>
+            </div>
+            <div>
+                <h2>password</h2>
+            </div>
 
             <p class="auth-link-row">
                 Nav konta?

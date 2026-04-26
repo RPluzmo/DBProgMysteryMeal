@@ -36,13 +36,18 @@
 }
 
 .flash-success {
-    background: rgba(93, 61, 224, 0.13);
-    color: var(--color-primary-dark);
+    background: rgba(93, 61, 224, 0.92);
+    color: #ffffff;
 }
 
 .flash-error {
-    background: rgba(180, 35, 24, 0.1);
-    color: var(--color-danger);
+    background: rgba(180, 35, 24, 0.9);
+    color: #ffffff;
+}
+
+.flash a {
+    color: #ffffff;
+    text-decoration: underline;
 }
 
 .navbar {
@@ -105,6 +110,13 @@
 .navbar__nav a {
     color: var(--color-muted);
     font-weight: bold;
+}
+
+.navbar__nav a.button--primary,
+.navbar__nav a.button--primary:visited,
+.navbar__nav a.button--primary:hover,
+.navbar__nav a.button--primary:focus-visible {
+    color: #ffffff;
 }
 
 .navbar__form {
