@@ -26,7 +26,7 @@ class RecipeController extends Controller
             'include_ai_help' => ['nullable', 'boolean'],
             'include_partial' => ['nullable', 'boolean'],
         ], [
-            'ingredients.required' => 'Ludzu ievadi vismaz vienu produktu.',
+            'ingredients.required' => 'Lūdzu ievadi vismaz vienu produktu.',
         ]);
 
         if ($validator->fails()) {
@@ -40,7 +40,7 @@ class RecipeController extends Controller
 
         if ($ingredients === []) {
             return response()->json([
-                'message' => 'Produktu saraksts ir tuks vai nederigs.',
+                'message' => 'Produktu saraksts ir tuksš vai neatbilstošs.',
             ], 422);
         }
 
@@ -58,13 +58,13 @@ class RecipeController extends Controller
             if ($recipes === []) {
                 return response()->json([
                     'message' => $includePartial
-                        ? 'No ievaditajiem produktiem receptes neizdevas atrast.'
-                        : 'Pilnas receptes ar siem produktiem neizdevas atrast. Atzime izveli receptem ar trukstosam sastavdalam.',
+                        ? 'No šiem produktiem neizdevās atrast receptes.'
+                        : 'Pilnas receptes ar šiem produktiem neizdevas atrast. Atzīmē izvēli receptēm ar trūkstošām sastāvdaļām.',
                 ], 422);
             }
 
             return response()->json([
-                'message' => 'Receptes atrastas veiksmigi.',
+                'message' => 'Receptes atrastas veiksmīgi.',
                 'recipes' => $recipes,
                 'normalized_ingredients' => $ingredients,
             ]);

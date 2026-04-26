@@ -198,7 +198,7 @@ class RecipeSearchService
     protected function searchWithAi(array $ingredients, ?int $maxTime = null, bool $includePartial = false): array
     {
         if (! $this->aiEnabled()) {
-            throw new RuntimeException('AI režīms nav pieejams, jo nav norādīta API atslēga izvēlētajam pakalpojuma sniedzējam.');
+            throw new RuntimeException('MI režīms nav pieejams, jo nav norādīta API atslēga');
         }
 
         $schema = [
@@ -257,7 +257,7 @@ class RecipeSearchService
                 $maxTime ?? 999
             )
             : sprintf(
-                'Lietotāja produkti: %s. Izveido līdz 3 reālistiskas receptes latviešu valodā, izmantojot tikai šos produktus un elementāras pieliekamā sastāvdaļas, piemēram, sāli, piparus vai ūdeni. Neprasi papildu sastāvdaļas. missing_ingredients masīvam jābūt tukšam. Maksimālais gatavošanas laiks: %s minūtes.',
+                'Lietotāja produkti: %s. Izveido līdz 3 reālistiskas receptes latviešu valodā, izmantojot tikai šos produktus. Neprasi papildu sastāvdaļas. missing_ingredients masīvam jābūt tukšam. Maksimālais gatavošanas laiks: %s minūtes.',
                 implode(', ', $ingredients),
                 $maxTime ?? 999
             );
@@ -344,7 +344,7 @@ class RecipeSearchService
             userPrompt: json_encode([
                 'user_ingredients' => $ingredients,
                 'recipes' => $compactRecipes,
-                'task' => 'Katram ierakstam pievieno 2-3 īsus padomus, loģiski trūkstošos produktus un īsu serving_hint.',
+                'task' => 'Katram ierakstam pievieno 3-5 īsus padomus, loģiski trūkstošos produktus un īsu serving_hint.',
             ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
             schema: $schema
         );
@@ -419,7 +419,7 @@ class RecipeSearchService
         if ($response->failed()) {
             $message = data_get($response->json(), 'error.message')
                 ?? data_get($response->json(), 'message')
-                ?? 'Neizdevās saņemt atbildi no Gemini API.';
+                ?? 'Neizdevās saņemt atbildi no Gemini.';
 
             throw new RuntimeException($message);
         }
@@ -433,7 +433,7 @@ class RecipeSearchService
         try {
             return json_decode($text, true, 512, JSON_THROW_ON_ERROR);
         } catch (JsonException) {
-            throw new RuntimeException('Gemini atgrieza nederīgu JSON atbildi.');
+            throw new RuntimeException('Gemini atgrieza nederīgu JSON atbildi.fuckass clankers');
         }
     }
 

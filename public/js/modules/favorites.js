@@ -79,19 +79,19 @@ function renderRecipeCard(recipe, compact = false) {
                                     data-action="toggle-favorite"
                                     data-recipe-key="${escapeHtml(recipe.key)}"
                                 >
-                                    ${favoriteActive ? 'Nonemt no favoritiem' : 'Pievienot favoritiem'}
+                                    ${favoriteActive ? 'Nonemt no favoritiem' : 'Pievienot favorītiem'}
                                 </button>
                             `
-                            : '<span class="helper-text">Ielogojies, lai saglabatu favoritos.</span>'
+                            : '<span class="helper-text">Ielogojies, lai saglabātu favorītos.</span>'
                     }
 
                     ${recipe.can_edit && recipe.edit_url ? `
-                        <a class="button button--secondary" href="${escapeHtml(recipe.edit_url)}">Rediget</a>
+                        <a class="button button--secondary" href="${escapeHtml(recipe.edit_url)}">Rediģēt</a>
                     ` : ''}
 
                     ${recipe.source_url ? `
                         <a class="button button--secondary" href="${escapeHtml(recipe.source_url)}" target="_blank" rel="noreferrer">
-                            Atvert avotu
+                            Atvērt avotu
                         </a>
                     ` : ''}
                 </div>
@@ -121,15 +121,15 @@ function renderGrid(element, items, emptyTitle, emptyText, compact = false) {
 }
 
 export function renderFavorites() {
-    renderGrid($('#favorites-list'), stateRef.favorites, 'Favoriti ir tuksi', 'Pievieno receptes savam sarakstam.', true);
+    renderGrid($('#favorites-list'), stateRef.favorites, 'Favorīti ir tukši', 'Pievieno receptes savam sarakstam.', true);
 }
 
 export function renderResults() {
-    renderGrid($('#results-grid'), stateRef.searchResults, 'Vel nav rezultatu', 'Ievadi produktus un nospied "Meklet receptes".');
+    renderGrid($('#results-grid'), stateRef.searchResults, 'Vēl nav rezultātu', 'Ievadi produktus un nospied "Meklēt receptes".');
 }
 
 export function renderCustomRecipes() {
-    renderGrid($('#custom-recipes-list'), stateRef.customRecipes, 'Nav lokalu recepsu', 'Pievieno savu pirmo recepti.', true);
+    renderGrid($('#custom-recipes-list'), stateRef.customRecipes, 'Nav lietotāju recepšu', 'Pievieno savu pirmo recepti.', true);
 }
 
 async function toggleFavorite(recipeKey) {
@@ -169,7 +169,7 @@ export function initFavoritesModule(state) {
         }
 
         if (!stateRef.routes.toggleFavorite) {
-            setFeedback($('#search-feedback'), 'Lai pievienotu favoritiem, nepieciesams ielogoties.', true);
+            setFeedback($('#search-feedback'), 'Lai pievienotu favorītiem, nepieciešams ielogoties.', true);
             return;
         }
 

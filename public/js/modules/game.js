@@ -56,15 +56,15 @@ export function initGameModule(state) {
 
     function setMode(mode) {
         if (game.running) {
-            status.textContent = 'Rezimu var nomainit, kad spele nav aktivi palaista.';
+            status.textContent = 'Režīmu var nomainit, kad spēle netiek spēlēta.';
             return;
         }
 
         game.mode = mode;
         updateModeButtons();
         status.textContent = mode === 'fast'
-            ? 'Ieslegts atrais rezims. Objekti krit jau atri.'
-            : 'Ieslegts pakaspenisks rezims. Atrums pieaugs laika gaita.';
+            ? 'Ieslēgts ātrais režīms.'
+            : 'Ieslēgts pakāpenisks režīms.';
     }
 
     function updateStats() {
@@ -180,7 +180,7 @@ export function initGameModule(state) {
             personalBestElement.textContent = String(state.scores.personalBest);
             globalBestElement.textContent = String(state.scores.globalBest);
         } catch {
-            status.textContent = `${reason} Rezultatu neizdevas saglabat.`;
+            status.textContent = `${reason} Rezultātu neizdevās saglabāt.`;
         }
     }
 
@@ -239,7 +239,7 @@ export function initGameModule(state) {
                 return false;
             }
 
-            finishGame(`Spele beigusies. Tu nokeri sveskermeni: ${item.symbol}`);
+            finishGame(`Spēle beigusies. Tu noķēri svešķermeni: ${item.symbol}`);
             return false;
         });
 
@@ -254,8 +254,8 @@ export function initGameModule(state) {
         resetGame();
         game.running = true;
         status.textContent = game.mode === 'fast'
-            ? 'Spele sakta atraja rezima. Veiksmi!'
-            : 'Spele sakta pakaspeniskaja rezima. Veiksmi!';
+            ? 'Spēle sākta ātrā režīmā. Veiksmi!'
+            : 'Spēle sākta pakāpeniskā režīmā. Veiksmi!';
 
         let previousTime = performance.now();
 

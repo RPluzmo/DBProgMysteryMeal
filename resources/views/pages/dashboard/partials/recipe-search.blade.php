@@ -1,7 +1,6 @@
 <section class="panel" id="recipes">
     <div class="panel__head">
-        <h2>Recesu meklesana</h2>
-        <p>Ievadi produktus, atdalot tos ar komatiem vai jaunam rindam.</p>
+        <h2>Recepšu meklēšana</h2>
     </div>
 
     <form id="recipe-search-form" class="form-stack">
@@ -11,7 +10,7 @@
                 id="ingredients"
                 name="ingredients"
                 rows="5"
-                placeholder="piens, siers, makaroni, vista, tomati..."
+                placeholder="piens, siers, makaroni, vista, tomāti..."
             ></textarea>
         </div>
 
@@ -19,26 +18,26 @@
             <div class="form-field">
                 <label for="source">Avots</label>
                 <select name="source" id="source">
-                    <option value="api">Recipes API</option>
-                    <option value="ai">{{ $appData['config']['aiLabel'] ?? 'AI asistents' }}</option>
+                    <option value="api">Spoonfull API</option>
+                    <option value="ai">{{ $appData['config']['aiLabel'] ?? 'MI asistents' }}</option>
                 </select>
             </div>
 
             <div class="form-field">
-                <label for="max_time">Maksimalais gatavosanas laiks</label>
+                <label for="max_time">Maksimālais gatavošanas laiks</label>
                 <select name="max_time" id="max_time">
                     <option value="">Bez limita</option>
-                    <option value="15">Lidz 15 min</option>
-                    <option value="30">Lidz 30 min</option>
-                    <option value="45">Lidz 45 min</option>
-                    <option value="60">Lidz 60 min</option>
+                    <option value="15">Līdz 15 min</option>
+                    <option value="30">Līdz 30 min</option>
+                    <option value="45">Līdz 45 min</option>
+                    <option value="60">Līdz 60 min</option>
                 </select>
             </div>
         </div>
 
         <label class="checkbox-field">
             <input type="checkbox" name="include_partial" value="1">
-            <span>Radit ari receptes, kuram pietrukst sastavdalas</span>
+            <span>Rādīt arī receptes, kurām pietrūkst sastāvdaļas</span>
         </label>
 
         <label class="checkbox-field">
@@ -48,7 +47,7 @@
                 value="1"
                 {{ $appData['config']['aiEnabled'] ? '' : 'disabled' }}
             >
-            <span>API rezultatiem pievienot {{ $appData['config']['aiLabel'] ?? 'AI asistenta' }} padomus un trukstosas sastavdalas</span>
+            <span>API rezultātiem pievienot {{ $appData['config']['aiLabel'] ?? 'MI asistenta' }} padomus un trūkstošās sastāvdaļas</span>
         </label>
 
         <div class="status-row">
@@ -57,11 +56,11 @@
             </span>
 
             <span class="status-badge {{ $appData['config']['aiEnabled'] ? 'status-badge--ok' : 'status-badge--warn' }}">
-                {{ $appData['config']['aiLabel'] ?? 'AI asistents' }}: {{ $appData['config']['aiEnabled'] ? 'konfigurets' : 'nav konfigurets' }}
+                {{ $appData['config']['aiLabel'] ?? 'MI asistents' }}: {{ $appData['config']['aiEnabled'] ? 'konfigurēts' : 'nav konfigurēts' }}
             </span>
         </div>
 
-        <button type="submit" class="button button--primary">Meklet receptes</button>
+        <button type="submit" class="button button--primary">Meklēt receptes</button>
     </form>
 
     <div id="search-feedback" class="feedback"></div>

@@ -2,7 +2,6 @@
     <section class="panel panel-page">
         <div class="panel__head">
             <h2>Mans profils</h2>
-            <p>Maini konta informaciju un paroli.</p>
         </div>
 
         <form method="POST" action="{{ route('profile.update') }}" class="form-stack">
@@ -11,7 +10,7 @@
 
             <div class="form-grid">
                 <div class="form-field">
-                    <label for="name">Vards</label>
+                    <label for="name">Vārds</label>
                     <input id="name" type="text" name="name" value="{{ old('name', $user->name) }}" required>
                 </div>
 
@@ -28,13 +27,13 @@
                 </div>
 
                 <div class="form-field">
-                    <label for="password_confirmation">Paroles apstiprinajums</label>
+                    <label for="password_confirmation">Paroles apstiprinājums</label>
                     <input id="password_confirmation" type="password" name="password_confirmation" autocomplete="new-password">
                 </div>
             </div>
 
             <div class="form-actions">
-                <button type="submit" class="button button--primary">Saglabat izmainas</button>
+                <button type="submit" class="button button--primary">Saglabāt izmaiņas</button>
             </div>
         </form>
     </section>

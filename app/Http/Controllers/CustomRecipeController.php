@@ -42,7 +42,7 @@ class CustomRecipeController extends Controller
         ]);
 
         return response()->json([
-            'message' => 'Tava recepte veiksmigi saglabata.',
+            'message' => 'Recepte veiksmīgi saglabāta.',
             'recipe' => [
                 'key' => 'custom-' . $recipe->id,
                 'source' => 'custom',
@@ -94,7 +94,7 @@ class CustomRecipeController extends Controller
 
         return redirect()
             ->route('dashboard')
-            ->with('status', 'Recepte veiksmigi atjauninata.');
+            ->with('status', 'Recepte veiksmīgi atjaunināta.');
     }
 
     protected function validateRecipe(Request $request, ?CustomRecipe $recipe): array

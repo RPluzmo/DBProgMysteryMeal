@@ -3,7 +3,7 @@ import { renderCustomRecipes } from '/js/modules/favorites.js';
 
 async function postFormData(url, formData, csrfToken) {
     if (!url) {
-        throw new Error('Pieprasijuma marsruts nav pieejams.');
+        throw new Error('Maršruts nav pieejams.');
     }
 
     const response = await fetch(url, {
@@ -18,7 +18,7 @@ async function postFormData(url, formData, csrfToken) {
     const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
-        throw new Error(data.message || 'Pieprasijuma kluda.');
+        throw new Error(data.message || 'Pieprasījuma kļūda.');
     }
 
     return data;
@@ -36,11 +36,11 @@ export function initCustomRecipesModule(state) {
         event.preventDefault();
 
         if (!state.routes.storeCustomRecipe) {
-            setFeedback(feedback, 'Lai saglabatu recepti, nepieciesams ielogoties.', true);
+            setFeedback(feedback, 'Lai saglabātu recepti, nepieciešams ielogoties.', true);
             return;
         }
 
-        setFeedback(feedback, 'Saglabaju recepti...', false);
+        setFeedback(feedback, 'Saglabāju recepti...', false);
 
         const formData = new FormData(form);
 
@@ -48,7 +48,7 @@ export function initCustomRecipesModule(state) {
             const data = await postFormData(state.routes.storeCustomRecipe, formData, state.csrfToken);
             state.customRecipes.unshift(data.recipe);
             form.reset();
-            setFeedback(feedback, data.message || 'Recepte saglabata.', false);
+            setFeedback(feedback, data.message || 'Recepte saglabāta.', false);
             renderCustomRecipes();
         } catch (error) {
             setFeedback(feedback, error.message, true);

@@ -1,7 +1,7 @@
 <x-layout title="Leaderboard">
     <section class="panel panel-page">
         <div class="panel__head">
-            <h2>Leaderboard</h2>
+            <h2>Leaderboards</h2>
             <p>Labākie rezultāti pēc noķerto ēdienu skaita un izdzīvotā laika.</p>
         </div>
 
