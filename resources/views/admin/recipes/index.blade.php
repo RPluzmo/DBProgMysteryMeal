@@ -3,7 +3,6 @@
         <div class="panel__head panel__head-actions">
             <div>
                 <h2>Receptes</h2>
-                <p>Pārvaldi lokāli saglabātās receptes.</p>
             </div>
             <a href="{{ route('admin.recipes.create') }}" class="button button--primary">Jauna recepte</a>
         </div>

@@ -19,8 +19,7 @@ function renderRecipeCard(recipe, compact = false) {
         ? `<img src="${escapeHtml(recipe.image)}" alt="${escapeHtml(recipe.title)}">`
         : `<div class="recipe-card__placeholder">${recipe.source === 'ai' ? 'AI' : 'RECIPE'}</div>`;
 
-    const renderList = (items, limit) => items
-        .slice(0, limit)
+    const renderList = (items, limit = null) => (limit === null ? items : items.slice(0, limit))
         .map((item) => `<li>${escapeHtml(item)}</li>`)
         .join('');
 
@@ -48,15 +47,15 @@ function renderRecipeCard(recipe, compact = false) {
 
                 ${(recipe.missing_ingredients ?? []).length ? `
                     <div>
-                        <strong>Trukst:</strong>
+                        <strong>Trūkst:</strong>
                         <ul class="recipe-list">${renderList(recipe.missing_ingredients, compact ? 3 : 6)}</ul>
                     </div>
                 ` : ''}
 
                 ${(recipe.instructions ?? []).length ? `
                     <div>
-                        <strong>Soli:</strong>
-                        <ul class="recipe-list">${renderList(recipe.instructions, compact ? 2 : 4)}</ul>
+                        <strong>Soļi:</strong>
+                        <ul class="recipe-list">${renderList(recipe.instructions)}</ul>
                     </div>
                 ` : ''}
 
@@ -67,7 +66,7 @@ function renderRecipeCard(recipe, compact = false) {
                     </div>
                 ` : ''}
 
-                ${recipe.serving_hint ? `<p class="recipe-card__summary"><strong>Pasniegsana:</strong> ${escapeHtml(recipe.serving_hint)}</p>` : ''}
+                ${recipe.serving_hint ? `<p class="recipe-card__summary"><strong>Pasniegšana:</strong> ${escapeHtml(recipe.serving_hint)}</p>` : ''}
 
                 <div class="recipe-actions">
                     ${

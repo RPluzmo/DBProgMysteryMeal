@@ -2,7 +2,6 @@
     <section class="panel panel-page">
         <div class="panel__head">
             <h2>{{ $mode === 'create' ? 'Jauns lietotājs' : 'Rediģēt lietotāju' }}</h2>
-            <p>Pārvaldi konta datus, lomu un piekļuves statusu.</p>
         </div>
 
         <form

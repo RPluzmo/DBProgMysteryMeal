@@ -1,21 +1,19 @@
-<x-layout title="Lomu parvaldiba">
+<x-layout title="Lomu pārvaldība">
     <section class="panel panel-page">
         <div class="panel__head panel__head-actions">
             <div>
-                <h2>Lomu parvaldiba</h2>
-                <p>Seit vari piešķirt vai noņemt administratora tiesibas.</p>
+                <h2>Lomu pārvaldība</h2>
             </div>
-            <a href="{{ route('admin.users.index') }}" class="button button--secondary">Atvert lietotaju CRUD</a>
         </div>
 
         <div class="table-shell">
             <table class="data-table">
                 <thead>
                     <tr>
-                        <th>Vards</th>
+                        <th>Vārds</th>
                         <th>E-pasts</th>
                         <th>Loma</th>
-                        <th>Mainit</th>
+                        <th>Mainīt lomu</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -30,7 +28,7 @@
                                     @method('PUT')
                                     <input type="hidden" name="role" value="{{ $user->role === 'admin' ? 'user' : 'admin' }}">
                                     <button type="submit" class="button button--secondary">
-                                        {{ $user->role === 'admin' ? 'Nonemt admin' : 'Padarit par admin' }}
+                                        {{ $user->role === 'admin' ? 'Noņemt admin' : 'Padarīt par admin' }}
                                     </button>
                                 </form>
                             </td>

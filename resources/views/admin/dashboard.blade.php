@@ -2,7 +2,6 @@
     <section class="panel panel-page">
         <div class="panel__head">
             <h2>Administracijas panelis</h2>
-            <p>Parskats par lietotajiem, lomam, receptem un spelem.</p>
         </div>
 
         <div class="admin-stats">

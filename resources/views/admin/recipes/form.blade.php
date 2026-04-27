@@ -1,8 +1,7 @@
-<x-layout :title="$mode === 'create' ? 'Jauna recepte' : 'Rediget recepti'">
+<x-layout :title="$mode === 'create' ? 'Jauna recepte' : 'Rediģēt recepti'">
     <section class="panel panel-page">
         <div class="panel__head">
-            <h2>{{ $mode === 'create' ? 'Jauna recepte' : 'Rediget recepti' }}</h2>
-            <p>Pievieno vai atjaunini lokali saglabato recepti.</p>
+            <h2>{{ $mode === 'create' ? 'Jauna recepte' : 'Rediģēt recepti' }}</h2>
         </div>
 
         <form
@@ -30,7 +29,7 @@
 
             <div class="form-grid">
                 <div class="form-field">
-                    <label for="difficulty">Sarezgitiba</label>
+                    <label for="difficulty">Sarežģītība</label>
                     <select id="difficulty" name="difficulty">
                         <option value="Viegli" @selected(old('difficulty', $recipe->difficulty) === 'Viegli')>Viegli</option>
                         <option value="Vidēji" @selected(old('difficulty', $recipe->difficulty) === 'Vidēji')>Vidēji</option>
@@ -39,14 +38,14 @@
                 </div>
 
                 <div class="form-field">
-                    <label for="image_file">Attels no datora</label>
+                    <label for="image_file">Attēls no datora</label>
                     <input id="image_file" type="file" name="image_file" accept="image/*">
                 </div>
             </div>
 
             @if ($imageUrl)
                 <div class="form-field">
-                    <label>Esošais attels</label>
+                    <label>Esošais attēls</label>
                     <img src="{{ $imageUrl }}" alt="Recipe image" class="form-preview-image">
                 </div>
             @endif
@@ -57,22 +56,22 @@
             </div>
 
             <div class="form-field">
-                <label for="ingredients_text">Sastavdalas, katra jauna rinda</label>
+                <label for="ingredients_text">Sastāvdaļas, katra jaunā rindā</label>
                 <textarea id="ingredients_text" name="ingredients_text" rows="6" required>{{ old('ingredients_text', implode(PHP_EOL, $recipe->ingredients ?? [])) }}</textarea>
             </div>
 
             <div class="form-field">
-                <label for="steps_text">Soli, katrs jauna rinda</label>
+                <label for="steps_text">Soļi, katrs jaunā rindā</label>
                 <textarea id="steps_text" name="steps_text" rows="6" required>{{ old('steps_text', implode(PHP_EOL, $recipe->steps ?? [])) }}</textarea>
             </div>
 
             <div class="form-field">
-                <label for="tips_text">Padomi, katrs jauna rinda</label>
+                <label for="tips_text">Padomi, katrs jaunā rindā</label>
                 <textarea id="tips_text" name="tips_text" rows="4">{{ old('tips_text', implode(PHP_EOL, $recipe->tips ?? [])) }}</textarea>
             </div>
 
             <div class="form-actions">
-                <button type="submit" class="button button--primary">Saglabat</button>
+                <button type="submit" class="button button--primary">Saglabāt</button>
                 <a href="{{ route('admin.recipes.index') }}" class="button button--secondary">Atpakal</a>
             </div>
         </form>

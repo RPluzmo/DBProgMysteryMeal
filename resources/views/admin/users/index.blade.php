@@ -3,9 +3,7 @@
         <div class="panel__head panel__head-actions">
             <div>
                 <h2>Lietotāji</h2>
-                <p>Izveido, rediģē vai deaktivizē lietotājus.</p>
             </div>
-            <a href="{{ route('admin.users.create') }}" class="button button--primary">Jauns lietotājs</a>
         </div>
 
         <div class="table-shell">
